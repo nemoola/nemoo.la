@@ -1,0 +1,49 @@
+---
+const principles = [
+  {
+    title: "構造から考える",
+    description: "見た目を整える前に、情報の順序と関係を明らかにします。",
+  },
+  {
+    title: "小さく確かめる",
+    description: "最小の形で試し、観察した結果を次の判断につなげます。",
+  },
+  {
+    title: "伝わる形で残す",
+    description: "意図があとから追えるように、実装と記録を整理します。",
+  },
+];
+---
+
+<section id="profile" aria-labelledby="profile-title" class="scroll-mt-6">
+  <div class="mx-auto max-w-7xl px-5 py-20 md:px-10 md:py-28">
+    <p class="text-mono-14B-150 text-tertiary">02 / PROFILE</p>
+    <div class="mt-3">
+      <h2 id="profile-title" class="text-std-36B-140 md:text-std-45B-140">つくるときに、<br class="hidden sm:block" />大切にしていること。</h2>
+      <div class="mt-14 grid gap-14 text-left md:grid-cols-12 md:gap-8">
+        <div class="md:col-span-6">
+          <p class="text-std-20N-150 md:text-std-24N-150">
+            デザインと技術の両方から課題を捉え、無理のない方法で前に進めることを目指しています。
+          </p>
+          <p class="mt-6 text-std-17N-170 text-foreground-muted">
+            ここには自己紹介や得意なこと、これまでの経験が入ります。完成したものだけでなく、そこに至るまでの判断も大切にします。
+          </p>
+        </div>
+
+        <ul
+          class="relative space-y-10 after:absolute after:top-0 after:-right-px after:hidden after:h-[var(--rail-progress,0%)] after:w-[3px] after:bg-primary after:content-[''] md:col-span-6 md:border-r md:border-border md:pr-8 md:after:block"
+          data-section-rail
+        >
+          {
+            principles.map((principle) => (
+              <li>
+                <h3 class="text-std-20B-150">{principle.title}</h3>
+                <p class="mt-2 max-w-xl text-std-16N-170 text-foreground-muted">{principle.description}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

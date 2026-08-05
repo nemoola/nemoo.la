@@ -1,0 +1,61 @@
+---
+const projects = [
+  {
+    number: "01",
+    type: "WEB APPLICATION",
+    title: "プロジェクトタイトル",
+    description:
+      "課題、担当範囲、成果を簡潔に紹介するためのスペースです。内容が決まり次第、実際の制作物に差し替えます。",
+    tags: ["Design", "Frontend"],
+  },
+  {
+    number: "02",
+    type: "WEBSITE",
+    title: "プロジェクトタイトル",
+    description:
+      "制作の背景と、どのような判断をしたのかを紹介するためのスペースです。",
+    tags: ["Planning", "Astro"],
+  },
+  {
+    number: "03",
+    type: "EXPERIMENT",
+    title: "プロジェクトタイトル",
+    description:
+      "技術検証や小さな試みを紹介するためのスペースです。",
+    tags: ["Prototype", "Research"],
+  },
+];
+---
+
+<section id="work" aria-labelledby="work-title" class="scroll-mt-6">
+  <div class="mx-auto max-w-7xl px-5 py-20 md:px-10 md:py-28">
+    <div class="flex items-center justify-between gap-4">
+      <p class="text-mono-14B-150 text-tertiary">01 / SELECTED WORK</p>
+      <p class="hidden text-mono-14N-150 text-foreground-muted md:block">3 PROJECTS</p>
+    </div>
+    <h2 id="work-title" class="mt-3 text-std-36B-140 md:text-std-45B-140">制作物</h2>
+    <p class="mt-4 max-w-2xl text-std-17N-170 text-foreground-muted">
+      プロジェクトの見せ方を確認するための仮レイアウトです。画像や文章はあとから差し替えられます。
+    </p>
+
+    <div class="mt-12 grid gap-6 md:grid-cols-3">
+      {
+        projects.map((project) => (
+          <article class="flex flex-col border border-border bg-background p-6 md:p-8">
+            <div class="flex items-start justify-between gap-6">
+              <p class="font-mono text-sm leading-[1.5] font-bold text-tertiary">{project.type}</p>
+              <p class="font-mono text-sm leading-[1.5] text-foreground-muted">{project.number}</p>
+            </div>
+            <h3 class="mt-7 text-std-24B-150 md:text-std-28B-150">{project.title}</h3>
+            <p class="mt-4 text-std-16N-170 text-foreground-muted">{project.description}</p>
+            <ul class="mt-8 flex flex-wrap gap-2" aria-label="使用領域">
+              {project.tags.map((tag) => (
+                <li class="border border-border px-3 py-1 font-mono text-sm leading-[1.5]">{tag}</li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
