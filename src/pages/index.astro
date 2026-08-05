@@ -96,7 +96,7 @@ const history = [
 ---
 
 <!doctype html>
-<html lang="ja" id="top">
+<html lang="ja" id="top" class="scroll-pt-24 scroll-smooth motion-reduce:scroll-auto">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
@@ -113,7 +113,9 @@ const history = [
     />
     <title>nemoola | Portfolio</title>
   </head>
-  <body class="min-w-80 bg-background text-foreground antialiased">
+  <body
+    class="min-w-80 bg-background font-sans text-foreground antialiased selection:bg-accent-subtle selection:text-foreground [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-focus-inner [&_a:focus-visible]:outline-offset-2 [&_a:focus-visible]:shadow-[0_0_0_5px_var(--color-focus-outer)] [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-focus-inner [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:shadow-[0_0_0_5px_var(--color-focus-outer)]"
+  >
     <a
       href="#main"
       class="fixed top-3 left-3 z-50 -translate-y-24 bg-primary px-5 py-3 text-oln-16B-100 text-primary-foreground transition-transform focus:translate-y-0"
@@ -121,7 +123,11 @@ const history = [
       本文へ移動
     </a>
 
-    <header class="fixed inset-x-0 top-0 z-40 bg-background" data-site-header data-divider-visible="false">
+    <header
+      class="fixed inset-x-0 top-0 z-40 border-b border-transparent bg-background data-[divider-visible=true]:border-border/45"
+      data-site-header
+      data-divider-visible="false"
+    >
       <div
         class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-8 px-5 py-4 md:flex-nowrap md:px-10 md:py-5"
       >
@@ -316,7 +322,10 @@ const history = [
                 </p>
               </div>
 
-              <ul class="relative space-y-10 md:col-span-6 md:border-r md:border-border md:pr-8" data-section-rail>
+              <ul
+                class="relative space-y-10 after:absolute after:top-0 after:-right-px after:hidden after:h-[var(--rail-progress,0%)] after:w-[3px] after:bg-primary after:content-[''] md:col-span-6 md:border-r md:border-border md:pr-8 md:after:block"
+                data-section-rail
+              >
                 {
                   principles.map((principle) => (
                     <li>
@@ -343,7 +352,10 @@ const history = [
               <p class="mt-2 max-w-2xl text-std-16N-170 text-foreground-muted">{notes[0].description}</p>
             </article>
 
-            <div class="relative space-y-10 md:col-span-6 md:border-r md:border-border md:pr-8" data-section-rail>
+            <div
+              class="relative space-y-10 after:absolute after:top-0 after:-right-px after:hidden after:h-[var(--rail-progress,0%)] after:w-[3px] after:bg-primary after:content-[''] md:col-span-6 md:border-r md:border-border md:pr-8 md:after:block"
+              data-section-rail
+            >
               {
                 notes.slice(1).map((note) => (
                   <article>
@@ -367,7 +379,10 @@ const history = [
               これまでの所属や活動、取り組んできたことを時系列で紹介します。
             </p>
 
-            <ol class="relative space-y-12 md:col-span-6 md:border-r md:border-border md:pr-8" data-section-rail>
+            <ol
+              class="relative space-y-12 after:absolute after:top-0 after:-right-px after:hidden after:h-[var(--rail-progress,0%)] after:w-[3px] after:bg-primary after:content-[''] md:col-span-6 md:border-r md:border-border md:pr-8 md:after:block"
+              data-section-rail
+            >
               {
                 history.map((item) => (
                   <li class="grid gap-2 sm:grid-cols-[9rem_1fr] sm:gap-6">
