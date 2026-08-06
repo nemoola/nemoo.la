@@ -1,10 +1,14 @@
 ---
 import AnimatedUnderline from "../ui/AnimatedUnderline.astro";
 
-const desktopNavigationLinkClass =
-  "group inline-flex min-h-11 items-center px-2 text-oln-16B-100 text-navigation-link no-underline transition-[color,transform] duration-(--motion-duration-feedback) ease-feedback hover:text-navigation-link-hover focus-visible:text-navigation-link-hover active:translate-y-[var(--motion-distance-press)] active:text-primary-active motion-reduce:transition-none md:px-3";
-const mobileNavigationLinkClass =
-  "group flex min-h-14 items-center justify-between text-std-22B-150 text-navigation-link no-underline transition-[color,transform] duration-(--motion-duration-feedback) ease-feedback hover:text-navigation-link-hover focus-visible:text-navigation-link-hover active:translate-y-[var(--motion-distance-press)] active:text-primary-active motion-reduce:transition-none";
+const navigationItems = [
+  { href: "#work", label: "制作物", number: "01" },
+  { href: "#profile", label: "プロフィール", number: "02" },
+  { href: "#notes", label: "記録", number: "03" },
+  { href: "#history", label: "経歴", number: "04" },
+];
+const navigationInteractionClass =
+  "group text-navigation-link no-underline transition-[color,transform] duration-(--motion-duration-feedback) ease-feedback hover:text-navigation-link-hover focus-visible:text-navigation-link-hover active:translate-y-[var(--motion-distance-press)] active:text-primary-active motion-reduce:transition-none";
 ---
 
 <header
@@ -39,30 +43,21 @@ const mobileNavigationLinkClass =
 
     <nav aria-label="メインナビゲーション" class="hidden md:ml-auto md:block">
       <ul class="flex items-center gap-3">
-        <li>
-          <a
-            href="#work"
-            class={desktopNavigationLinkClass}
-          ><AnimatedUnderline>制作物</AnimatedUnderline></a>
-        </li>
-        <li>
-          <a
-            href="#profile"
-            class={desktopNavigationLinkClass}
-          ><AnimatedUnderline>プロフィール</AnimatedUnderline></a>
-        </li>
-        <li>
-          <a
-            href="#notes"
-            class={desktopNavigationLinkClass}
-          ><AnimatedUnderline>記録</AnimatedUnderline></a>
-        </li>
-        <li>
-          <a
-            href="#history"
-            class={desktopNavigationLinkClass}
-          ><AnimatedUnderline>経歴</AnimatedUnderline></a>
-        </li>
+        {
+          navigationItems.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class:list={[
+                  navigationInteractionClass,
+                  "inline-flex min-h-11 items-center px-2 text-oln-16B-100 md:px-3",
+                ]}
+              >
+                <AnimatedUnderline>{item.label}</AnimatedUnderline>
+              </a>
+            </li>
+          ))
+        }
       </ul>
     </nav>
   </div>
@@ -93,26 +88,23 @@ const mobileNavigationLinkClass =
 
   <nav aria-label="モバイルメニュー" class="flex-1 px-5 pt-8 pb-10">
     <ul class="space-y-3">
-      <li>
-        <a href="#work" class={mobileNavigationLinkClass} data-menu-link>
-          <AnimatedUnderline>制作物</AnimatedUnderline><span class="text-mono-14N-150 text-foreground-muted">01</span>
-        </a>
-      </li>
-      <li>
-        <a href="#profile" class={mobileNavigationLinkClass} data-menu-link>
-          <AnimatedUnderline>プロフィール</AnimatedUnderline><span class="text-mono-14N-150 text-foreground-muted">02</span>
-        </a>
-      </li>
-      <li>
-        <a href="#notes" class={mobileNavigationLinkClass} data-menu-link>
-          <AnimatedUnderline>記録</AnimatedUnderline><span class="text-mono-14N-150 text-foreground-muted">03</span>
-        </a>
-      </li>
-      <li>
-        <a href="#history" class={mobileNavigationLinkClass} data-menu-link>
-          <AnimatedUnderline>経歴</AnimatedUnderline><span class="text-mono-14N-150 text-foreground-muted">04</span>
-        </a>
-      </li>
+      {
+        navigationItems.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class:list={[
+                navigationInteractionClass,
+                "flex min-h-14 items-center justify-between text-std-22B-150",
+              ]}
+              data-menu-link
+            >
+              <AnimatedUnderline>{item.label}</AnimatedUnderline>
+              <span class="text-mono-14N-150 text-foreground-muted">{item.number}</span>
+            </a>
+          </li>
+        ))
+      }
     </ul>
   </nav>
 </dialog>
