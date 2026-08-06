@@ -1,5 +1,5 @@
 <header
-  class="fixed inset-x-0 top-0 z-40 border-b border-transparent bg-background data-[divider-visible=true]:border-border/45"
+  class="fixed inset-x-0 top-0 z-40 border-b border-transparent bg-transparent transition-[background-color,border-color] duration-200 data-[divider-visible=true]:border-border/45 data-[divider-visible=true]:bg-background motion-reduce:transition-none"
   data-site-header
   data-divider-visible="false"
 >
@@ -110,7 +110,6 @@
 
 <script>
   const header = document.querySelector<HTMLElement>("[data-site-header]");
-  const firstSection = document.querySelector<HTMLElement>("[data-first-section]");
   const mobileMenu = document.querySelector<HTMLDialogElement>("[data-mobile-menu]");
   const menuOpenButton = document.querySelector<HTMLButtonElement>("[data-menu-open]");
   const menuLinks = document.querySelectorAll<HTMLAnchorElement>("[data-menu-link]");
@@ -139,11 +138,8 @@
   });
 
   const updateHeaderDivider = () => {
-    if (!header || !firstSection) return;
-
-    header.dataset.dividerVisible = String(
-      firstSection.getBoundingClientRect().bottom <= header.offsetHeight,
-    );
+    if (!header) return;
+    header.dataset.dividerVisible = String(window.scrollY > 0);
   };
 
   updateHeaderDivider();
