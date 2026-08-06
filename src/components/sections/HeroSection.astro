@@ -1,9 +1,14 @@
+---
+import MotionField from "../hero/MotionField.astro";
+---
+
 <section
   aria-labelledby="hero-title"
-  class="flex min-h-svh items-center"
+  class="relative isolate flex min-h-svh items-center overflow-hidden"
   data-first-section
 >
-  <div class="mx-auto w-full max-w-7xl px-5 py-16 md:px-10 md:py-20">
+  <MotionField />
+  <div class="relative z-10 mx-auto w-full max-w-7xl px-5 py-16 md:px-10 md:py-20">
     <div class="max-w-4xl">
       <p class="text-mono-14B-150 text-tertiary">DESIGN &amp; ENGINEERING</p>
       <h1

@@ -1,0 +1,272 @@
+<canvas
+  class="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-1/2 min-[64rem]:block [contain:strict]"
+  aria-hidden="true"
+  data-motion-field
+></canvas>
+
+<script>
+  type Disturbance = {
+    x: number;
+    y: number;
+    createdAt: number;
+    duration: number;
+    maxRadius: number;
+    waveWidth: number;
+    amplitude: number;
+    progress: number;
+    radius: number;
+  };
+
+  const canvas = document.querySelector<HTMLCanvasElement>("[data-motion-field]");
+  const section = canvas?.closest<HTMLElement>("section");
+  const context = canvas?.getContext("2d", { desynchronized: true });
+  const canAnimate = window.matchMedia(
+    "(min-width: 64rem) and (prefers-reduced-motion: no-preference)",
+  );
+
+  if (canvas && section && context) {
+    const offscreen = -1000;
+    const disturbances: Disturbance[] = [];
+    const accent = getComputedStyle(document.documentElement)
+      .getPropertyValue("--color-primitive-blue-400")
+      .trim();
+    let width = 0;
+    let height = 0;
+    let maxPulseRadius = 0;
+    let strokeGradient: CanvasGradient;
+    let pointerX = offscreen;
+    let pointerY = offscreen;
+    let currentPointerX = pointerX;
+    let currentPointerY = pointerY;
+    let lastTraceX = pointerX;
+    let lastTraceY = pointerY;
+    let lastTraceTime = 0;
+    let animationFrame = 0;
+    let isVisible = true;
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const pixelRatio = Math.min(window.devicePixelRatio, 1.25);
+      width = rect.width;
+      height = rect.height;
+      maxPulseRadius = Math.hypot(width, height) * 0.75;
+      canvas.width = Math.round(width * pixelRatio);
+      canvas.height = Math.round(height * pixelRatio);
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+      strokeGradient = context.createLinearGradient(0, 0, 0, height);
+      strokeGradient.addColorStop(0, "transparent");
+      strokeGradient.addColorStop(0.2, accent);
+      strokeGradient.addColorStop(0.78, accent);
+      strokeGradient.addColorStop(1, "transparent");
+
+    };
+
+    const addDisturbance = (
+      x: number,
+      y: number,
+      type: "trace" | "pulse",
+    ) => {
+      const isPulse = type === "pulse";
+      disturbances.push({
+        x,
+        y,
+        createdAt: performance.now(),
+        duration: isPulse ? 2400 : 1500,
+        maxRadius: isPulse ? maxPulseRadius : 220,
+        waveWidth: isPulse ? 72 : 48,
+        amplitude: isPulse ? 34 : 18,
+        progress: 0,
+        radius: 0,
+      });
+      if (disturbances.length > 14) disturbances.shift();
+    };
+
+    const render = (time: number) => {
+      if (width === 0 || height === 0) return;
+
+      context.clearRect(0, 0, width, height);
+      currentPointerX += (pointerX - currentPointerX) * 0.08;
+      currentPointerY += (pointerY - currentPointerY) * 0.08;
+
+      for (let index = disturbances.length - 1; index >= 0; index -= 1) {
+        const disturbance = disturbances[index];
+        if (!disturbance) continue;
+        disturbance.progress = (time - disturbance.createdAt) / disturbance.duration;
+        if (disturbance.progress >= 1) {
+          disturbances.splice(index, 1);
+          continue;
+        }
+        disturbance.radius = disturbance.progress * disturbance.maxRadius;
+      }
+
+      context.strokeStyle = strokeGradient;
+      context.lineWidth = 1.25;
+
+      for (let line = 0; line < 8; line += 1) {
+        const baseX = width * (0.04 + line * 0.11);
+        let previousX = 0;
+        let previousY = 0;
+        let hasPreviousPoint = false;
+        context.beginPath();
+
+        for (let y = -20; y <= height + 20; y += 14) {
+          const wave =
+            Math.sin(y * 0.008 + time * 0.00035 + line * 0.72) * 24 +
+            Math.sin(y * 0.0035 - time * 0.00018 + line) * 13;
+          let x = baseX + wave;
+
+          for (let index = 0; index < disturbances.length; index += 1) {
+            const disturbance = disturbances[index];
+            if (!disturbance) continue;
+            const distanceX = x - disturbance.x;
+            const distanceY = y - disturbance.y;
+            const outerRadius = disturbance.radius + disturbance.waveWidth;
+            if (Math.abs(distanceY) > outerRadius) continue;
+
+            const distanceSquared =
+              distanceX * distanceX + distanceY * distanceY;
+            const innerRadius = Math.max(
+              disturbance.radius - disturbance.waveWidth,
+              0,
+            );
+            if (
+              distanceSquared > outerRadius * outerRadius ||
+              distanceSquared < innerRadius * innerRadius
+            ) {
+              continue;
+            }
+
+            const distance = Math.sqrt(distanceSquared);
+            const ringDistance = Math.abs(distance - disturbance.radius);
+            const envelope =
+              (1 - ringDistance / disturbance.waveWidth) ** 2;
+            const direction = distanceX / Math.max(distance, 1);
+            x +=
+              direction *
+              envelope *
+              disturbance.amplitude *
+              (1 - disturbance.progress);
+          }
+
+          const pointerDistanceX = x - currentPointerX;
+          const pointerDistanceY = y - currentPointerY;
+          const pointerDistanceSquared =
+            pointerDistanceX * pointerDistanceX +
+            pointerDistanceY * pointerDistanceY;
+
+          if (pointerDistanceSquared < 180 * 180) {
+            const pointerDistance = Math.sqrt(pointerDistanceSquared);
+            const influence = (1 - pointerDistance / 180) ** 2;
+            x +=
+              (pointerDistanceX / Math.max(pointerDistance, 1)) *
+              influence *
+              72;
+          }
+
+          if (!hasPreviousPoint) {
+            context.moveTo(x, y);
+            hasPreviousPoint = true;
+          } else {
+            context.quadraticCurveTo(
+              previousX,
+              previousY,
+              (previousX + x) / 2,
+              (previousY + y) / 2,
+            );
+          }
+          previousX = x;
+          previousY = y;
+        }
+
+        context.lineTo(previousX, previousY);
+        context.globalAlpha = line === 0 ? 0.16 : line === 1 ? 0.36 : 0.52;
+        context.stroke();
+      }
+
+      context.globalAlpha = 1;
+    };
+
+    const animate = (time: number) => {
+      render(time);
+      animationFrame = window.requestAnimationFrame(animate);
+    };
+
+    const startAnimation = () => {
+      if (!animationFrame && isVisible && canAnimate.matches) {
+        animationFrame = window.requestAnimationFrame(animate);
+      }
+    };
+
+    const stopAnimation = () => {
+      window.cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+    };
+
+    section.addEventListener("pointermove", (event) => {
+      const rect = canvas.getBoundingClientRect();
+      if (pointerX === offscreen) {
+        currentPointerX = event.clientX - rect.left;
+        currentPointerY = event.clientY - rect.top;
+      }
+      pointerX = event.clientX - rect.left;
+      pointerY = event.clientY - rect.top;
+
+      if (!canAnimate.matches) return;
+      const now = performance.now();
+      const traceDistanceX = pointerX - lastTraceX;
+      const traceDistanceY = pointerY - lastTraceY;
+      const traceDistanceSquared =
+        traceDistanceX * traceDistanceX + traceDistanceY * traceDistanceY;
+      if (
+        pointerX > -width * 0.1 &&
+        (now - lastTraceTime > 90 || traceDistanceSquared > 36 * 36)
+      ) {
+        addDisturbance(pointerX, pointerY, "trace");
+        lastTraceX = pointerX;
+        lastTraceY = pointerY;
+        lastTraceTime = now;
+      }
+    });
+
+    section.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0 || !canAnimate.matches) return;
+      const rect = canvas.getBoundingClientRect();
+      addDisturbance(
+        event.clientX - rect.left,
+        event.clientY - rect.top,
+        "pulse",
+      );
+    });
+
+    section.addEventListener("pointerleave", () => {
+      pointerX = offscreen;
+      pointerY = offscreen;
+    });
+
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      isVisible = entry?.isIntersecting ?? false;
+      if (isVisible) startAnimation();
+      else stopAnimation();
+    });
+    visibilityObserver.observe(section);
+
+    const resizeObserver = new ResizeObserver(() => {
+      resize();
+      if (!canAnimate.matches) render(0);
+    });
+    resizeObserver.observe(canvas);
+    resize();
+
+    canAnimate.addEventListener("change", () => {
+      if (canAnimate.matches) startAnimation();
+      else {
+        stopAnimation();
+        render(0);
+      }
+    });
+
+    if (canAnimate.matches) startAnimation();
+    else render(0);
+  }
+</script>
