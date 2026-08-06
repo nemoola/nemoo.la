@@ -25,6 +25,7 @@
 | Accent | 限定的な強調 | `primitive-blue-400`を装飾限定で使う |
 | Success / Error / Warning | 状態の意味 | 必要になるまで定義しない |
 | Focus | フォーカス表示 | DADS標準のYellow-300とBlackを使う |
+| Motion | 操作へのフィードバック | 200msを基本とし、モーション軽減設定に対応する |
 
 ## Semantic tokens
 
@@ -51,3 +52,31 @@
 | `focus-outer` | `primitive-yellow-300` | フォーカスリングの外側 |
 
 `accent`は白とのコントラスト比が`2.84:1`のため、文字、アイコン、境界線など情報を伝える用途には使用しない。
+
+## Motion
+
+操作に反応するアニメーションは、時間と動かし方をサイト全体で統一する。
+
+### Motion tokens
+
+サイト内で共通利用するモーショントークンを以下に定める。
+
+| Token | Value | Purpose |
+| --- | --- | --- |
+| `motion-duration-feedback` | `200ms` | Hover、Focus、Active、状態変更への応答時間 |
+| `ease-feedback` | `cubic-bezier(0.4, 0, 0.2, 1)` | 操作への応答に使う標準イージング |
+| `motion-distance-press` | `1px` | Active時に要素を押し込む距離 |
+| `motion-distance-directional` | `0.25rem` | アイコンを遷移方向へ動かす距離 |
+
+| Target | Duration | Easing | Behavior |
+| --- | --- | --- | --- |
+| 色、背景、境界線 | `motion-duration-feedback` | `ease-feedback` | Hover、Focus、スクロール状態を補間する |
+| 下線 | `motion-duration-feedback` | `ease-feedback` | 文字から4px下、太さ2pxで左から右へ伸ばす |
+| アイコン | `motion-duration-feedback` | `ease-feedback` | `motion-distance-directional`だけ遷移方向へ移動する |
+| Active | `motion-duration-feedback` | `ease-feedback` | 要素全体を`motion-distance-press`だけ下へ移動する |
+
+- レイアウトを変えるアニメーションは避け、`transform`、色、背景色、境界線色を使う。
+- 同じ役割のリンクとボタンは、下線の位置、時間、イージングを揃える。
+- Focusはアニメーションだけに依存せず、Focusリングを常に表示する。
+- `prefers-reduced-motion: reduce`では、操作に反応する遷移を即時に切り替える。
+- 常時動く装飾は情報を担わせず、画面外、モバイル、モーション軽減設定で停止する。

@@ -23,3 +23,13 @@
   --color-focus-inner: var(--color-neutral-black);
   --color-focus-outer: var(--color-primitive-yellow-300);
 }
+
+@theme {
+  --ease-feedback: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+:root {
+  --motion-duration-feedback: 200ms;
+  --motion-distance-press: 1px;
+  --motion-distance-directional: 0.25rem;
+}

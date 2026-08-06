@@ -1,5 +1,14 @@
+---
+import AnimatedUnderline from "../ui/AnimatedUnderline.astro";
+
+const desktopNavigationLinkClass =
+  "group inline-flex min-h-11 items-center px-2 text-oln-16B-100 text-navigation-link no-underline transition-[color,transform] duration-(--motion-duration-feedback) ease-feedback hover:text-navigation-link-hover focus-visible:text-navigation-link-hover active:translate-y-[var(--motion-distance-press)] active:text-primary-active motion-reduce:transition-none md:px-3";
+const mobileNavigationLinkClass =
+  "group flex min-h-14 items-center justify-between text-std-22B-150 text-navigation-link no-underline transition-[color,transform] duration-(--motion-duration-feedback) ease-feedback hover:text-navigation-link-hover focus-visible:text-navigation-link-hover active:translate-y-[var(--motion-distance-press)] active:text-primary-active motion-reduce:transition-none";
+---
+
 <header
-  class="fixed inset-x-0 top-0 z-40 border-b border-transparent bg-transparent transition-[background-color,border-color] duration-200 data-[divider-visible=true]:border-border/45 data-[divider-visible=true]:bg-background motion-reduce:transition-none"
+  class="fixed inset-x-0 top-0 z-40 border-b border-transparent bg-transparent transition-[background-color,border-color] duration-(--motion-duration-feedback) ease-feedback data-[divider-visible=true]:border-border/45 data-[divider-visible=true]:bg-background motion-reduce:transition-none"
   data-site-header
   data-divider-visible="false"
 >
@@ -33,26 +42,26 @@
         <li>
           <a
             href="#work"
-            class="inline-flex min-h-11 items-center px-2 text-oln-16B-100 text-navigation-link no-underline hover:text-navigation-link-hover hover:underline hover:decoration-2 active:text-primary-active md:px-3"
-          >制作物</a>
+            class={desktopNavigationLinkClass}
+          ><AnimatedUnderline>制作物</AnimatedUnderline></a>
         </li>
         <li>
           <a
             href="#profile"
-            class="inline-flex min-h-11 items-center px-2 text-oln-16B-100 text-navigation-link no-underline hover:text-navigation-link-hover hover:underline hover:decoration-2 active:text-primary-active md:px-3"
-          >プロフィール</a>
+            class={desktopNavigationLinkClass}
+          ><AnimatedUnderline>プロフィール</AnimatedUnderline></a>
         </li>
         <li>
           <a
             href="#notes"
-            class="inline-flex min-h-11 items-center px-2 text-oln-16B-100 text-navigation-link no-underline hover:text-navigation-link-hover hover:underline hover:decoration-2 active:text-primary-active md:px-3"
-          >記録</a>
+            class={desktopNavigationLinkClass}
+          ><AnimatedUnderline>記録</AnimatedUnderline></a>
         </li>
         <li>
           <a
             href="#history"
-            class="inline-flex min-h-11 items-center px-2 text-oln-16B-100 text-navigation-link no-underline hover:text-navigation-link-hover hover:underline hover:decoration-2 active:text-primary-active md:px-3"
-          >経歴</a>
+            class={desktopNavigationLinkClass}
+          ><AnimatedUnderline>経歴</AnimatedUnderline></a>
         </li>
       </ul>
     </nav>
@@ -85,23 +94,23 @@
   <nav aria-label="モバイルメニュー" class="flex-1 px-5 pt-8 pb-10">
     <ul class="space-y-3">
       <li>
-        <a href="#work" class="flex min-h-14 items-center justify-between text-std-22B-150 text-navigation-link no-underline hover:text-navigation-link-hover hover:underline active:text-primary-active" data-menu-link>
-          <span>制作物</span><span class="text-mono-14N-150 text-foreground-muted">01</span>
+        <a href="#work" class={mobileNavigationLinkClass} data-menu-link>
+          <AnimatedUnderline>制作物</AnimatedUnderline><span class="text-mono-14N-150 text-foreground-muted">01</span>
         </a>
       </li>
       <li>
-        <a href="#profile" class="flex min-h-14 items-center justify-between text-std-22B-150 text-navigation-link no-underline hover:text-navigation-link-hover hover:underline active:text-primary-active" data-menu-link>
-          <span>プロフィール</span><span class="text-mono-14N-150 text-foreground-muted">02</span>
+        <a href="#profile" class={mobileNavigationLinkClass} data-menu-link>
+          <AnimatedUnderline>プロフィール</AnimatedUnderline><span class="text-mono-14N-150 text-foreground-muted">02</span>
         </a>
       </li>
       <li>
-        <a href="#notes" class="flex min-h-14 items-center justify-between text-std-22B-150 text-navigation-link no-underline hover:text-navigation-link-hover hover:underline active:text-primary-active" data-menu-link>
-          <span>記録</span><span class="text-mono-14N-150 text-foreground-muted">03</span>
+        <a href="#notes" class={mobileNavigationLinkClass} data-menu-link>
+          <AnimatedUnderline>記録</AnimatedUnderline><span class="text-mono-14N-150 text-foreground-muted">03</span>
         </a>
       </li>
       <li>
-        <a href="#history" class="flex min-h-14 items-center justify-between text-std-22B-150 text-navigation-link no-underline hover:text-navigation-link-hover hover:underline active:text-primary-active" data-menu-link>
-          <span>経歴</span><span class="text-mono-14N-150 text-foreground-muted">04</span>
+        <a href="#history" class={mobileNavigationLinkClass} data-menu-link>
+          <AnimatedUnderline>経歴</AnimatedUnderline><span class="text-mono-14N-150 text-foreground-muted">04</span>
         </a>
       </li>
     </ul>
