@@ -48,7 +48,7 @@ const projects = [
             </div>
             <h3 class="mt-7 text-std-24B-150 md:text-std-28B-150">{project.title}</h3>
             <p class="mt-4 text-std-16N-170 text-foreground-muted">{project.description}</p>
-            <ul class="mt-8 flex flex-wrap gap-2" aria-label="使用領域">
+            <ul class="mt-auto flex flex-wrap gap-2 pt-8" aria-label="使用領域">
               {project.tags.map((tag) => (
                 <li class="border border-border px-3 py-1 font-mono text-sm leading-[1.5]">{tag}</li>
               ))}
