@@ -1,32 +1,38 @@
 ---
-const principles = [
+const profileItems = [
   {
-    title: "構造から考える",
-    description: "見た目を整える前に、情報の順序と関係を明らかにします。",
+    title: "STATUS",
+    description: "Student / Intern / Japan",
   },
   {
-    title: "小さく確かめる",
-    description: "最小の形で試し、観察した結果を次の判断につなげます。",
+    title: "FOCUS",
+    description: "Security / CTF / Bug Bounty / OSS",
   },
   {
-    title: "伝わる形で残す",
-    description: "意図があとから追えるように、実装と記録を整理します。",
+    title: "TOOLS",
+    description: "Go / Astro / Tailwind CSS / Shell / Nix / Devbox / Docker / Git / Zed",
   },
 ];
+
+const accounts = [
+  { label: "GitHub", href: "https://github.com/nemoola" },
+  { label: "X (Twitter)", href: "https://x.com/Nemo0la" },
+];
+
 ---
 
 <section id="profile" aria-labelledby="profile-title" class="scroll-mt-6">
   <div class="mx-auto max-w-7xl px-5 py-20 md:px-10 md:py-28">
-    <p class="text-mono-14B-150 text-tertiary">02 / PROFILE</p>
+    <p class="text-mono-14B-150 text-tertiary">01 / PROFILE</p>
     <div class="mt-3">
-      <h2 id="profile-title" class="text-std-36B-140 md:text-std-45B-140">つくるときに、<br class="hidden sm:block" />大切にしていること。</h2>
+      <h2 id="profile-title" class="text-std-36B-140 md:text-std-45B-140">Nemoolaについて</h2>
       <div class="mt-14 grid gap-14 text-left md:grid-cols-12 md:gap-8">
         <div class="md:col-span-6">
           <p class="text-std-20N-150 md:text-std-24N-150">
-            デザインと技術の両方から課題を捉え、無理のない方法で前に進めることを目指しています。
+            大学で学びながら、ソフトウェア開発とセキュリティに取り組んでいます。
           </p>
           <p class="mt-6 text-std-17N-170 text-foreground-muted">
-            ここには自己紹介や得意なこと、これまでの経験が入ります。完成したものだけでなく、そこに至るまでの判断も大切にします。
+            CTFをきっかけにセキュリティを学び始め、現在はバグバウンティにも関心を広げています。
           </p>
         </div>
 
@@ -35,13 +41,28 @@ const principles = [
           data-section-rail
         >
           {
-            principles.map((principle) => (
+            profileItems.map((item) => (
               <li>
-                <h3 class="text-std-20B-150">{principle.title}</h3>
-                <p class="mt-2 max-w-xl text-std-16N-170 text-foreground-muted">{principle.description}</p>
+                <h3 class="text-std-20B-150">{item.title}</h3>
+                <p class="mt-2 max-w-xl text-std-16N-170 text-foreground-muted">{item.description}</p>
               </li>
             ))
           }
+          <li>
+            <h3 class="text-std-20B-150">ACCOUNTS</h3>
+            <p class="mt-2 max-w-xl text-std-16N-170">
+              {
+                accounts.map((account, index) => (
+                  <Fragment>
+                    {index > 0 && " / "}
+                    <a href={account.href} class="text-link underline underline-offset-4 transition-[color,text-decoration-thickness] duration-(--motion-duration-feedback) ease-feedback visited:text-link-visited hover:text-link-hover hover:decoration-2 active:text-link-active motion-reduce:transition-none">
+                      {account.label}
+                    </a>
+                  </Fragment>
+                ))
+              }
+            </p>
+          </li>
         </ul>
       </div>
     </div>

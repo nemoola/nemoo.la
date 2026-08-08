@@ -15,6 +15,8 @@
   --color-foreground-muted: var(--color-neutral-solid-gray-600);
   --color-border: var(--color-neutral-solid-gray-420);
   --color-link: var(--color-primitive-blue-600);
+  --color-link-hover: var(--color-primitive-blue-800);
+  --color-link-active: var(--color-primitive-orange-800);
   --color-link-visited: var(--color-primitive-magenta-700);
   --color-navigation-link: var(--color-neutral-black);
   --color-navigation-link-hover: var(--color-primitive-blue-600);
