@@ -1,34 +1,32 @@
 ---
 const history = [
   {
-    period: "20XX",
-    title: "活動の起点が入ります",
-    description: "ものづくりを始めたきっかけなどの説明が入ります。",
+    period: "2020 / 04",
+    title: "プログラミング開始",
   },
   {
-    period: "20XX — 20XX",
-    title: "学んだことが入ります",
-    description: "技術やデザインについて学び、試していたことの説明が入ります。",
+    period: "2022 / 04",
+    title: "茨城県立xx工業高等学校 入学",
   },
   {
-    period: "20XX",
-    title: "転機になった出来事が入ります",
-    description: "考え方や制作の方向性が変わった経験についての説明が入ります。",
+    period: "2025 / 03",
+    title: "茨城県立xx工業高等学校 卒業",
   },
   {
-    period: "20XX — 20XX",
-    title: "プロジェクトや活動が入ります",
-    description: "この時期に取り組んだことや、担当した役割の説明が入ります。",
+    period: "2025 / 04",
+    title: "xxxx大学 入学",
   },
   {
-    period: "20XX — 20XX",
-    title: "活動や所属が入ります",
-    description: "これまでに経験したことや、身につけたことの説明が入ります。",
+    period: "2025 / 06",
+    title: "株式会社xxxxxx アルバイトとして入社",
   },
   {
-    period: "20XX — PRESENT",
-    title: "活動や所属が入ります",
-    description: "現在取り組んでいることや、担当している領域の説明が入ります。",
+    period: "2026 / 04",
+    title: "株式会社xxxxxx 退職",
+  },
+  {
+    period: "2026 / 05",
+    title: "株式会社xxx インターンとして入社",
   },
 ];
 ---
@@ -40,7 +38,7 @@ const history = [
 
     <div class="mt-14 grid gap-14 md:grid-cols-12 md:gap-8">
       <p class="max-w-md text-std-17N-170 text-foreground-muted md:col-span-6">
-        これまでの所属や活動、取り組んできたことを時系列で紹介します。
+        これまでの経歴を時系列で紹介します。
       </p>
 
       <ol
@@ -54,7 +52,6 @@ const history = [
               <p class="text-mono-14B-150 text-tertiary">{item.period}</p>
               <div>
                 <h3 class="text-std-20B-150">{item.title}</h3>
-                <p class="mt-2 text-std-16N-170 text-foreground-muted">{item.description}</p>
               </div>
               {index < history.length - 1 && (
                 <span class="absolute top-3.5 -left-8 -bottom-[3.875rem] w-px bg-border md:-right-8 md:left-auto" aria-hidden="true" />
