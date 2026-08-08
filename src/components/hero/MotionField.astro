@@ -43,6 +43,7 @@
     let lastTraceTime = 0;
     let animationFrame = 0;
     let isVisible = true;
+    let isReady = false;
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -193,7 +194,7 @@
     };
 
     const startAnimation = () => {
-      if (!animationFrame && isVisible && canAnimate.matches) {
+      if (!animationFrame && isVisible && isReady && canAnimate.matches) {
         animationFrame = window.requestAnimationFrame(animate);
       }
     };
@@ -266,7 +267,16 @@
       }
     });
 
-    if (canAnimate.matches) startAnimation();
-    else render(0);
+    const initializeAnimation = () => {
+      isReady = true;
+      startAnimation();
+    };
+
+    if ("requestIdleCallback" in window) {
+      window.requestIdleCallback(initializeAnimation, { timeout: 500 });
+    } else {
+      setTimeout(initializeAnimation, 0);
+    }
+    if (!canAnimate.matches) render(0);
   }
 </script>

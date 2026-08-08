@@ -92,8 +92,19 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       });
     };
 
+    let railAnimationFrame = 0;
+    const requestSectionRailUpdate = () => {
+      if (railAnimationFrame) return;
+      railAnimationFrame = window.requestAnimationFrame(() => {
+        railAnimationFrame = 0;
+        updateSectionRails();
+      });
+    };
+
     updateSectionRails();
-    window.addEventListener("scroll", updateSectionRails, { passive: true });
-    window.addEventListener("resize", updateSectionRails);
+    window.addEventListener("scroll", requestSectionRailUpdate, {
+      passive: true,
+    });
+    window.addEventListener("resize", requestSectionRailUpdate);
   </script>
 </BaseLayout>
