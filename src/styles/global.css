@@ -3,6 +3,8 @@
 @import "@digital-go-jp/design-tokens/dist/tokens.css";
 
 @theme inline {
+  --font-sans: var(--font-noto-sans-jp);
+  --font-mono: var(--font-noto-sans-mono);
   --color-background: var(--color-neutral-white);
   --color-primary: var(--color-primitive-blue-600);
   --color-primary-hover: var(--color-primitive-blue-800);
