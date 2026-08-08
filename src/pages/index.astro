@@ -26,6 +26,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     const updateSectionRails = () => {
       const headerHeight = header?.offsetHeight ?? 0;
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      let previousProgress = 1;
 
       sectionRails.forEach((rail, index) => {
         const section = rail.closest("section");
@@ -72,17 +73,22 @@ import BaseLayout from "../layouts/BaseLayout.astro";
                 ),
                 1,
               );
-          const timelineProgress =
-            centeredProgress +
-            (lastItemOffset - centeredProgress) * bottomCompletion;
+          const canProgress = previousProgress >= 1;
+          const timelineProgress = canProgress
+            ? centeredProgress +
+              (lastItemOffset - centeredProgress) * bottomCompletion
+            : 0;
           rail.style.setProperty(
             "--timeline-progress",
             `${timelineProgress}px`,
           );
           timelineItems.forEach((item) => {
-            item.dataset.passed = String(item.offsetTop <= timelineProgress);
+            item.dataset.passed = String(
+              canProgress && item.offsetTop <= timelineProgress,
+            );
           });
         }
+        previousProgress = progress;
       });
     };
 
