@@ -60,15 +60,18 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             Math.max(centerPosition, 0),
             lastItemOffset,
           );
-          const bottomCompletion = Math.min(
-            Math.max(
-              1 -
-                (maxScroll - window.scrollY) /
-                  Math.max(window.innerHeight * 0.25, 1),
-              0,
-            ),
-            1,
-          );
+          const isAtPageBottom = maxScroll - window.scrollY <= 1;
+          const bottomCompletion = isAtPageBottom
+            ? 1
+            : Math.min(
+                Math.max(
+                  1 -
+                    (maxScroll - window.scrollY) /
+                      Math.max(window.innerHeight * 0.25, 1),
+                  0,
+                ),
+                1,
+              );
           const timelineProgress =
             centeredProgress +
             (lastItemOffset - centeredProgress) * bottomCompletion;
