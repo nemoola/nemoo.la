@@ -48,6 +48,13 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         );
 
         rail.style.setProperty("--rail-progress", `${progress * 100}%`);
+        if (rail.hasAttribute("data-timeline-rail")) {
+          const lastItem = rail.lastElementChild as HTMLElement | null;
+          rail.style.setProperty(
+            "--timeline-progress",
+            `${progress * (lastItem?.offsetTop ?? 0)}px`,
+          );
+        }
       });
     };
 

@@ -1,24 +1,9 @@
 ---
 const history = [
   {
-    period: "20XX — PRESENT",
-    title: "活動や所属が入ります",
-    description: "現在取り組んでいることや、担当している領域の説明が入ります。",
-  },
-  {
-    period: "20XX — 20XX",
-    title: "活動や所属が入ります",
-    description: "これまでに経験したことや、身につけたことの説明が入ります。",
-  },
-  {
-    period: "20XX — 20XX",
-    title: "プロジェクトや活動が入ります",
-    description: "この時期に取り組んだことや、担当した役割の説明が入ります。",
-  },
-  {
     period: "20XX",
-    title: "転機になった出来事が入ります",
-    description: "考え方や制作の方向性が変わった経験についての説明が入ります。",
+    title: "活動の起点が入ります",
+    description: "ものづくりを始めたきっかけなどの説明が入ります。",
   },
   {
     period: "20XX — 20XX",
@@ -27,8 +12,23 @@ const history = [
   },
   {
     period: "20XX",
-    title: "活動の起点が入ります",
-    description: "ものづくりを始めたきっかけなどの説明が入ります。",
+    title: "転機になった出来事が入ります",
+    description: "考え方や制作の方向性が変わった経験についての説明が入ります。",
+  },
+  {
+    period: "20XX — 20XX",
+    title: "プロジェクトや活動が入ります",
+    description: "この時期に取り組んだことや、担当した役割の説明が入ります。",
+  },
+  {
+    period: "20XX — 20XX",
+    title: "活動や所属が入ります",
+    description: "これまでに経験したことや、身につけたことの説明が入ります。",
+  },
+  {
+    period: "20XX — PRESENT",
+    title: "活動や所属が入ります",
+    description: "現在取り組んでいることや、担当している領域の説明が入ります。",
   },
 ];
 ---
@@ -44,17 +44,21 @@ const history = [
       </p>
 
       <ol
-        class="relative space-y-12 after:absolute after:top-0 after:-right-px after:hidden after:h-[var(--rail-progress,0%)] after:w-[3px] after:bg-primary after:content-[''] md:col-span-6 md:border-r md:border-border md:pr-8 md:after:block"
+        class="relative space-y-12 after:absolute after:top-3.5 after:-right-px after:hidden after:h-[var(--timeline-progress,0px)] after:w-[3px] after:bg-primary after:content-[''] md:col-span-6 md:pr-8 md:after:block"
         data-section-rail
+        data-timeline-rail
       >
         {
-          history.map((item) => (
-            <li class="grid gap-2 sm:grid-cols-[9rem_1fr] sm:gap-6">
+          history.map((item, index) => (
+            <li class="relative grid gap-2 before:absolute before:top-1.5 before:-right-10 before:z-10 before:hidden before:size-4 before:rounded-full before:border-2 before:border-primary before:bg-background before:content-[''] sm:grid-cols-[9rem_1fr] sm:gap-6 md:before:block">
               <p class="text-mono-14B-150 text-foreground-muted">{item.period}</p>
               <div>
                 <h3 class="text-std-20B-150">{item.title}</h3>
                 <p class="mt-2 text-std-16N-170 text-foreground-muted">{item.description}</p>
               </div>
+              {index < history.length - 1 && (
+                <span class="absolute top-3.5 -right-8 -bottom-[3.875rem] hidden w-px bg-border md:block" aria-hidden="true" />
+              )}
             </li>
           ))
         }
