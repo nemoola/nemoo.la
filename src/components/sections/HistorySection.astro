@@ -44,20 +44,20 @@ const history = [
       </p>
 
       <ol
-        class="relative space-y-12 after:absolute after:top-3.5 after:-right-px after:hidden after:h-[var(--timeline-progress,0px)] after:w-[3px] after:bg-primary after:content-[''] md:col-span-6 md:pr-8 md:after:block"
+        class="relative space-y-12 pl-8 after:absolute after:top-3.5 after:-left-px after:h-[var(--timeline-progress,0px)] after:w-[3px] after:bg-primary after:content-[''] md:col-span-6 md:pl-0 md:pr-8 md:after:-right-px md:after:left-auto"
         data-section-rail
         data-timeline-rail
       >
         {
           history.map((item, index) => (
-            <li class="relative grid gap-2 before:absolute before:top-1.5 before:-right-10 before:z-10 before:hidden before:size-4 before:rounded-full before:border-2 before:border-primary before:bg-background before:content-[''] sm:grid-cols-[9rem_1fr] sm:gap-6 md:before:block">
+            <li class="relative grid gap-2 before:absolute before:top-1.5 before:-left-10 before:z-10 before:size-4 before:rounded-full before:border-2 before:border-primary before:bg-background before:transition-[background-color,border-color] before:duration-(--motion-duration-feedback) before:ease-feedback before:content-[''] data-[passed=true]:before:bg-primary motion-reduce:before:transition-none sm:grid-cols-[9rem_1fr] sm:gap-6 md:before:-right-10 md:before:left-auto" data-timeline-item data-passed="false">
               <p class="text-mono-14B-150 text-tertiary">{item.period}</p>
               <div>
                 <h3 class="text-std-20B-150">{item.title}</h3>
                 <p class="mt-2 text-std-16N-170 text-foreground-muted">{item.description}</p>
               </div>
               {index < history.length - 1 && (
-                <span class="absolute top-3.5 -right-8 -bottom-[3.875rem] hidden w-px bg-border md:block" aria-hidden="true" />
+                <span class="absolute top-3.5 -left-8 -bottom-[3.875rem] w-px bg-border md:-right-8 md:left-auto" aria-hidden="true" />
               )}
             </li>
           ))

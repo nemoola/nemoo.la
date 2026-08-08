@@ -50,10 +50,35 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         rail.style.setProperty("--rail-progress", `${progress * 100}%`);
         if (rail.hasAttribute("data-timeline-rail")) {
           const lastItem = rail.lastElementChild as HTMLElement | null;
+          const timelineItems = rail.querySelectorAll<HTMLElement>(
+            "[data-timeline-item]",
+          );
+          const lastItemOffset = lastItem?.offsetTop ?? 0;
+          const centerPosition =
+            window.innerHeight * 0.5 - rail.getBoundingClientRect().top - 14;
+          const centeredProgress = Math.min(
+            Math.max(centerPosition, 0),
+            lastItemOffset,
+          );
+          const bottomCompletion = Math.min(
+            Math.max(
+              1 -
+                (maxScroll - window.scrollY) /
+                  Math.max(window.innerHeight * 0.25, 1),
+              0,
+            ),
+            1,
+          );
+          const timelineProgress =
+            centeredProgress +
+            (lastItemOffset - centeredProgress) * bottomCompletion;
           rail.style.setProperty(
             "--timeline-progress",
-            `${progress * (lastItem?.offsetTop ?? 0)}px`,
+            `${timelineProgress}px`,
           );
+          timelineItems.forEach((item) => {
+            item.dataset.passed = String(item.offsetTop <= timelineProgress);
+          });
         }
       });
     };
