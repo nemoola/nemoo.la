@@ -1,0 +1,40 @@
+---
+import SiteFooter from "../components/layout/SiteFooter.astro";
+import SiteHeader from "../components/layout/SiteHeader.astro";
+import "../styles/global.css";
+import { Font } from "astro:assets";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="ja" id="top" class="scroll-pt-24 scroll-smooth motion-reduce:scroll-auto">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <Font cssVariable="--font-noto-sans-jp" />
+    <Font cssVariable="--font-noto-sans-mono" />
+    <title>{title}</title>
+  </head>
+  <body
+    class="min-w-80 bg-background font-sans text-foreground antialiased selection:bg-accent-subtle selection:text-foreground [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-focus-inner [&_a:focus-visible]:outline-offset-2 [&_a:focus-visible]:shadow-[0_0_0_5px_var(--color-focus-outer)] [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-focus-inner [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:shadow-[0_0_0_5px_var(--color-focus-outer)]"
+  >
+    <a
+      href="#main"
+      class="fixed top-3 left-3 z-50 -translate-y-24 bg-primary px-5 py-3 text-oln-16B-100 text-primary-foreground transition-transform duration-(--motion-duration-feedback) ease-feedback focus:translate-y-0 motion-reduce:transition-none"
+    >
+      本文へ移動
+    </a>
+
+    <SiteHeader />
+    <slot />
+    <SiteFooter />
+  </body>
+</html>

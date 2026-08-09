@@ -1,0 +1,149 @@
+---
+import AnimatedUnderline from "../ui/AnimatedUnderline.astro";
+
+const navigationItems = [
+  { href: "#profile", label: "プロフィール", number: "01" },
+  { href: "#work", label: "活動", number: "02" },
+  { href: "#notes", label: "記録", number: "03" },
+  { href: "#history", label: "経歴", number: "04" },
+];
+const navigationInteractionClass =
+  "group text-navigation-link no-underline transition-[color,transform] duration-(--motion-duration-feedback) ease-feedback hover:text-navigation-link-hover focus-visible:text-navigation-link-hover active:translate-y-[var(--motion-distance-press)] active:text-primary-active motion-reduce:transition-none";
+---
+
+<header
+  class="fixed inset-x-0 top-0 z-40 border-b border-transparent bg-transparent transition-[background-color,border-color] duration-(--motion-duration-feedback) ease-feedback data-[divider-visible=true]:border-border/45 data-[divider-visible=true]:bg-background motion-reduce:transition-none"
+  data-site-header
+  data-divider-visible="false"
+>
+  <div
+    class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-8 px-5 py-4 md:flex-nowrap md:px-10 md:py-5"
+  >
+    <a
+      href="#top"
+      class="inline-flex min-h-11 items-center text-std-20B-150 no-underline"
+      aria-label="nemoo.la ポートフォリオの先頭へ"
+    >
+      <span>nemoo.la</span>
+    </a>
+
+    <button
+      type="button"
+      class="inline-flex size-11 items-center justify-center md:hidden"
+      aria-label="メニューを開く"
+      aria-haspopup="dialog"
+      aria-controls="mobile-menu"
+      aria-expanded="false"
+      data-menu-open
+    >
+      <svg viewBox="0 0 24 24" class="size-6" fill="none" aria-hidden="true">
+        <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+    </button>
+
+    <nav aria-label="メインナビゲーション" class="hidden md:ml-auto md:block">
+      <ul class="flex items-center gap-3">
+        {
+          navigationItems.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class:list={[
+                  navigationInteractionClass,
+                  "inline-flex min-h-11 items-center px-2 text-oln-16B-100 md:px-3",
+                ]}
+              >
+                <AnimatedUnderline>{item.label}</AnimatedUnderline>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<dialog
+  id="mobile-menu"
+  class="m-0 ml-auto h-dvh max-h-none w-[min(22rem,100%)] max-w-none border-0 bg-background p-0 text-foreground backdrop:bg-foreground/50 open:flex open:flex-col"
+  aria-labelledby="mobile-menu-title"
+  data-mobile-menu
+>
+  <div class="flex items-center justify-between px-5 py-4">
+    <p id="mobile-menu-title" class="text-std-20B-150">メニュー</p>
+    <form method="dialog">
+      <button
+        type="submit"
+        class="inline-flex min-h-11 items-center gap-2 px-2 text-oln-16B-100"
+        data-menu-close
+        autofocus
+      >
+        <svg viewBox="0 0 24 24" class="size-6" fill="none" aria-hidden="true">
+          <path d="m5 5 14 14M19 5 5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        閉じる
+      </button>
+    </form>
+  </div>
+
+  <nav aria-label="モバイルメニュー" class="flex-1 px-5 pt-8 pb-10">
+    <ul class="space-y-3">
+      {
+        navigationItems.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class:list={[
+                navigationInteractionClass,
+                "flex min-h-14 items-center justify-between text-std-22B-150",
+              ]}
+              data-menu-link
+            >
+              <AnimatedUnderline>{item.label}</AnimatedUnderline>
+              <span class="text-mono-14N-150 text-foreground-muted">{item.number}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</dialog>
+
+<script>
+  const header = document.querySelector<HTMLElement>("[data-site-header]");
+  const mobileMenu = document.querySelector<HTMLDialogElement>("[data-mobile-menu]");
+  const menuOpenButton = document.querySelector<HTMLButtonElement>("[data-menu-open]");
+  const menuLinks = document.querySelectorAll<HTMLAnchorElement>("[data-menu-link]");
+
+  menuOpenButton?.addEventListener("click", () => {
+    mobileMenu?.showModal();
+    menuOpenButton.setAttribute("aria-expanded", "true");
+  });
+
+  mobileMenu?.addEventListener("close", () => {
+    menuOpenButton?.setAttribute("aria-expanded", "false");
+    menuOpenButton?.focus();
+  });
+
+  mobileMenu?.addEventListener("click", (event) => {
+    if (event.target === mobileMenu) mobileMenu.close();
+  });
+
+  menuLinks.forEach((link) => {
+    link.addEventListener("click", () => mobileMenu?.close());
+  });
+
+  const desktopMedia = window.matchMedia("(min-width: 48rem)");
+  desktopMedia.addEventListener("change", ({ matches }) => {
+    if (matches && mobileMenu?.open) mobileMenu.close();
+  });
+
+  const updateHeaderDivider = () => {
+    if (!header) return;
+    header.dataset.dividerVisible = String(window.scrollY > 0);
+  };
+
+  updateHeaderDivider();
+  window.addEventListener("scroll", updateHeaderDivider, { passive: true });
+  window.addEventListener("resize", updateHeaderDivider);
+</script>

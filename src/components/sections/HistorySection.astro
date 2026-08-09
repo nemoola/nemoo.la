@@ -1,0 +1,65 @@
+---
+const history = [
+  {
+    period: "2020 / 04",
+    title: "プログラミング開始",
+  },
+  {
+    period: "2022 / 04",
+    title: "茨城県立xx工業高等学校 入学",
+  },
+  {
+    period: "2025 / 03",
+    title: "茨城県立xx工業高等学校 卒業",
+  },
+  {
+    period: "2025 / 04",
+    title: "xxxx大学 入学",
+  },
+  {
+    period: "2025 / 06",
+    title: "株式会社xxxxxx アルバイトとして入社",
+  },
+  {
+    period: "2026 / 04",
+    title: "株式会社xxxxxx 退職",
+  },
+  {
+    period: "2026 / 05",
+    title: "株式会社xxx インターンとして入社",
+  },
+];
+---
+
+<section id="history" aria-labelledby="history-title" class="scroll-mt-6">
+  <div class="mx-auto max-w-7xl px-5 py-20 md:px-10 md:py-28">
+    <p class="text-mono-14B-150 text-tertiary">04 / HISTORY</p>
+    <h2 id="history-title" class="mt-3 text-std-36B-140 md:text-std-45B-140">経歴</h2>
+
+    <div class="mt-14 grid gap-14 md:grid-cols-12 md:gap-8">
+      <p class="max-w-md text-std-17N-170 text-foreground-muted md:col-span-6">
+        これまでの経歴を時系列で紹介します。
+      </p>
+
+      <ol
+        class="relative space-y-12 pl-8 after:absolute after:top-3.5 after:-left-px after:h-[var(--timeline-progress,0px)] after:w-[3px] after:bg-primary after:content-[''] md:col-span-6 md:pl-0 md:pr-8 md:after:-right-px md:after:left-auto"
+        data-section-rail
+        data-timeline-rail
+      >
+        {
+          history.map((item, index) => (
+            <li class="relative grid gap-2 before:absolute before:top-1.5 before:-left-10 before:z-10 before:size-4 before:rounded-full before:border-2 before:border-primary before:bg-background before:transition-[background-color,border-color] before:duration-(--motion-duration-feedback) before:ease-feedback before:content-[''] data-[passed=true]:before:bg-primary motion-reduce:before:transition-none sm:grid-cols-[9rem_1fr] sm:gap-6 md:before:-right-10 md:before:left-auto" data-timeline-item data-passed="false">
+              <p class="text-mono-14B-150 text-tertiary">{item.period}</p>
+              <div>
+                <h3 class="text-std-20B-150">{item.title}</h3>
+              </div>
+              {index < history.length - 1 && (
+                <span class="absolute top-3.5 -left-8 -bottom-[3.875rem] w-px bg-border md:-right-8 md:left-auto" aria-hidden="true" />
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>

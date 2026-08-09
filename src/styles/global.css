@@ -1,0 +1,39 @@
+@import "tailwindcss";
+@import "@digital-go-jp/tailwind-theme-plugin/v4";
+@import "@digital-go-jp/design-tokens/dist/tokens.css";
+
+@theme inline {
+  --font-sans: var(--font-noto-sans-jp);
+  --font-mono: var(--font-noto-sans-mono);
+  --color-background: var(--color-neutral-white);
+  --color-primary: var(--color-primitive-blue-600);
+  --color-primary-hover: var(--color-primitive-blue-800);
+  --color-primary-active: var(--color-primitive-blue-900);
+  --color-primary-foreground: var(--color-neutral-white);
+  --color-secondary: var(--color-primitive-blue-500);
+  --color-secondary-foreground: var(--color-neutral-black);
+  --color-tertiary: var(--color-primitive-blue-800);
+  --color-foreground: var(--color-neutral-black);
+  --color-foreground-muted: var(--color-neutral-solid-gray-600);
+  --color-border: var(--color-neutral-solid-gray-420);
+  --color-link: var(--color-primitive-blue-600);
+  --color-link-hover: var(--color-primitive-blue-800);
+  --color-link-active: var(--color-primitive-orange-800);
+  --color-link-visited: var(--color-primitive-magenta-700);
+  --color-navigation-link: var(--color-neutral-black);
+  --color-navigation-link-hover: var(--color-primitive-blue-600);
+  --color-accent: var(--color-primitive-blue-400);
+  --color-accent-subtle: var(--color-primitive-blue-100);
+  --color-focus-inner: var(--color-neutral-black);
+  --color-focus-outer: var(--color-primitive-yellow-300);
+}
+
+@theme {
+  --ease-feedback: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+:root {
+  --motion-duration-feedback: 200ms;
+  --motion-distance-press: 1px;
+  --motion-distance-directional: 0.25rem;
+}

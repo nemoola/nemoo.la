@@ -1,0 +1,43 @@
+---
+import MotionField from "../hero/MotionField.astro";
+import AnimatedUnderline from "../ui/AnimatedUnderline.astro";
+---
+
+<section
+  aria-labelledby="hero-title"
+  class="relative isolate flex min-h-svh items-center overflow-hidden"
+>
+  <MotionField />
+  <div class="relative z-10 mx-auto w-full max-w-7xl px-5 py-16 md:px-10 md:py-20">
+    <div class="max-w-4xl">
+      <p class="text-mono-14B-150 text-tertiary">STUDENT / SOFTWARE &amp; SECURITY</p>
+      <h1
+        id="hero-title"
+        class="mt-3 max-w-4xl text-[2.8125rem] leading-[1.4] font-bold tracking-[0.01em] md:text-dsp-57B-140"
+      >
+        Nemoola
+      </h1>
+      <p class="mt-8 max-w-2xl text-std-18N-160 md:text-std-20N-150">
+        大学で学びながら、ソフトウェア開発とセキュリティに取り組んでいます。
+        CTFをきっかけにセキュリティを学び、現在はバグバウンティにも関心を広げています。
+      </p>
+      <div class="mt-10 flex flex-col gap-4 sm:flex-row">
+        <a
+          href="#profile"
+          class="group inline-flex min-h-14 min-w-34 items-center justify-center gap-3 bg-primary px-6 py-4 text-oln-16B-100 text-primary-foreground no-underline transition-[background-color,transform] duration-(--motion-duration-feedback) ease-feedback hover:bg-primary-hover active:translate-y-[var(--motion-distance-press)] active:bg-primary-active motion-reduce:transition-none"
+        >
+          <AnimatedUnderline>プロフィールを見る</AnimatedUnderline>
+          <svg viewBox="0 0 24 24" class="size-5 transition-transform duration-(--motion-duration-feedback) ease-feedback group-hover:translate-x-[var(--motion-distance-directional)] group-focus-visible:translate-x-[var(--motion-distance-directional)] motion-reduce:transition-none" fill="none" aria-hidden="true">
+            <path d="M5 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </a>
+        <a
+          href="#work"
+          class="group inline-flex min-h-14 min-w-34 items-center justify-center border-2 border-primary bg-background px-6 py-4 text-oln-16B-100 text-link no-underline transition-[background-color,border-color,color,transform] duration-(--motion-duration-feedback) ease-feedback hover:border-primary-hover hover:bg-accent-subtle hover:text-primary-hover active:translate-y-[var(--motion-distance-press)] active:border-primary-active active:text-primary-active motion-reduce:transition-none"
+        >
+          <AnimatedUnderline>活動を見る</AnimatedUnderline>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
