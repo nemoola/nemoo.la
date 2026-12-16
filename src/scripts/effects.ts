@@ -1,10 +1,10 @@
 import { clamp, curve, period } from "./motion";
 
 // Coordinates follow the two original illustrations. The motion itself is shared.
-const wavesList = ["wave-1", "wave-2", "wave-3"] as const;
+const waveList = ["wave-1", "wave-2", "wave-3"] as const;
 const starList = ["stars-1", "stars-2", "stars-3", "stars-4"] as const;
 export const effects = [
-  ...wavesList,
+  ...waveList,
   "gulls-up",
   "gulls-down",
   ...starList,
@@ -21,10 +21,8 @@ const cycle = period / 1000;
 
 export function waves(paint: Paint, t: number, mobile: boolean) {
   // Whole cycles per loop keep the glints continuous when the clock wraps.
-  const bounds: readonly [number, number, number, number] = mobile
-    ? ([-650, 600, 1156, 123] as const)
-    : ([-75, 587, 1484, 157] as const);
-  for (const [i, name] of wavesList.entries()) {
+  const bounds: [number, number, number, number] = mobile ? [-650, 600, 1156, 123] : [-75, 587, 1484, 157];
+  for (const [i, name] of waveList.entries()) {
     const phase = (turn * (11 + i) * t) / cycle - 2.882 + i * 1.83;
     const opacity = (0.328 + 0.296 * Math.sin(phase)) * (mobile ? 0.564 : 1);
     paint(name, opacity, ...bounds);
@@ -32,9 +30,7 @@ export function waves(paint: Paint, t: number, mobile: boolean) {
 }
 
 export function stars(paint: Paint, t: number, mobile: boolean) {
-  const bounds: readonly [number, number, number, number] = mobile
-    ? ([113, -8, 310, 256] as const)
-    : ([594, 1, 549, 454] as const);
+  const bounds: [number, number, number, number] = mobile ? [113, -8, 310, 256] : [594, 1, 549, 454];
   for (const [i, name] of starList.entries()) {
     const phase = (turn * (6 + i) * t) / cycle - 2.612 + i * 2.1;
     paint(name, 0.515 + 0.365 * Math.sin(phase), ...bounds);
