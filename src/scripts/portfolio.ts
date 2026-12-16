@@ -180,11 +180,15 @@ export function start() {
     window.scrollTo(0, distance * Math.max(0, hashIndex()));
     request();
   });
-  for (const event of ["wheel", "touchstart", "pointerdown"]) {
-    window.addEventListener(event, cancelTravel, { passive: true });
-  }
+  // Switching themes is independent of navigation. A drag still takes over scrolling.
+  window.addEventListener("pointerdown", (event) => {
+    if (!event.composedPath().includes(button)) cancelTravel();
+  });
+  window.addEventListener("touchmove", cancelTravel, { passive: true });
+  window.addEventListener("wheel", cancelTravel, { passive: true });
   window.addEventListener("keydown", (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
+    if (event.key === " " && event.target === button) return;
     if (!event.repeat && event.key.toLowerCase() === "m") toggle();
     if (["PageUp", "PageDown", "ArrowDown", "ArrowUp", "Home", "End", " "].includes(event.key))
       cancelTravel();
