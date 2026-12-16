@@ -56,6 +56,7 @@ export function layout(width: number, height: number, dpr = 1) {
   const horizon = Math.min(
     offset * (mobile ? 0.535 : 0.265),
     visibleHeight * (mobile ? 0.75 : 0.7) - (mobile ? 600 : 587),
+    visibleHeight - (mobile ? 755 : 775),
   );
   const deskScale = Math.min(1, visibleWidth / w);
   const desk = visibleHeight - h * deskScale + Math.min(mobile ? 46 : 76, -offset * (mobile ? 0.24 : 0.265));

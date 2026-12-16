@@ -24,7 +24,7 @@
 [data-scene] {
   overscroll-behavior-y: none;
   scrollbar-width: none;
-  --gutter: min(7.78vw, 112px);
+  --gutter: max(7.78vw, calc(11.5vw - 54px));
   --heading: clamp(65px, 11.45dvh, 103px);
   --row: clamp(35px, 5.67dvh, 51px);
   --list-top: max(82px, calc(35dvh - var(--heading) / 2 - var(--row) * 3));
@@ -52,7 +52,7 @@
   z-index: 2;
   left: max(env(safe-area-inset-left), var(--gutter));
   right: max(env(safe-area-inset-right), calc(var(--gutter) - 11px));
-  top: max(env(safe-area-inset-top), 13px);
+  top: max(env(safe-area-inset-top), clamp(13px, calc(3.5dvh - 18.5px), 54px));
   height: 64px;
 }
 [data-scene] .logo {
@@ -298,7 +298,7 @@
   height: 17px;
 }
 [data-scene="mobile"] #history li {
-  grid-template-columns: min(19.23vw, 75px) 1fr 40px;
+  grid-template-columns: clamp(68px, 19.23vw, 75px) 1fr 40px;
   grid-template-rows: 23px 18px;
   height: var(--row);
   font-size: clamp(14px, 3.975vw, 16px);
@@ -320,6 +320,34 @@
   font-size: 14px;
   line-height: 22px;
   padding-top: 1px;
+}
+
+@media (width < 355px) {
+  [data-scene="mobile"] #profile p {
+    max-width: 21em;
+    text-wrap: balance;
+  }
+  [data-scene="mobile"] #profile br {
+    display: none;
+  }
+}
+
+@media (max-width: 675px) {
+  [data-scene="desktop"] header {
+    right: max(9.5vw, 48px);
+  }
+  [data-scene="desktop"] nav a,
+  [data-scene="desktop"] #theme {
+    width: 54px;
+    font-size: 14px;
+  }
+  [data-scene="desktop"] #profile p {
+    max-width: 62vw;
+    text-wrap: balance;
+  }
+  [data-scene="desktop"] #profile br {
+    display: none;
+  }
 }
 
 /* On short landscape screens keep space for the horizon below the last row. */

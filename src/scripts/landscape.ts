@@ -71,7 +71,7 @@ function drawScene(
     const moonY = (mobile ? 325 : 66) - horizon * (mobile ? 0.45 : 0.53);
     draw(
       scenes.night.moon,
-      coastX + (mobile ? 204 : 826),
+      coastX + (mobile ? 204 + Math.max(-52, horizon * 0.23) : 826),
       skyTop + moonY,
       cloud * (1 - curve(p, 0.013, 0.465)),
       diameter,
@@ -84,7 +84,11 @@ function drawScene(
     const animateSky = night ? stars : gulls;
     animateSky(at(coastX, horizon, 1 - curve(p, 0.2, 0.68)), time, mobile);
   }
-  draw(layers.window, visibleWidth - w + (mobile ? 158 : 350) * curve(p, 0, 0.742), Math.min(0, desk));
+  draw(
+    layers.window,
+    visibleWidth - w + (mobile ? 158 : 350) * curve(p, 0, 0.742),
+    Math.min(0, desk * (mobile ? 1 : 0.35)),
+  );
   if (p < 1) {
     ctx.translate(0, desk);
     ctx.scale(deskScale, deskScale);

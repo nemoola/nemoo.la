@@ -46,7 +46,10 @@ test("reduced motion can settle either direction in one frame", () => {
 });
 
 test("the reference viewports preserve both illustrations at their original coordinates", () => {
-  for (const [w, h] of [[1440, 900], [390, 844]]) {
+  for (const [w, h] of [
+    [1440, 900],
+    [390, 844],
+  ]) {
     const size = layout(w, h);
     assert.equal(size.visibleWidth, w);
     assert.equal(size.visibleHeight, h);
@@ -58,8 +61,17 @@ test("the reference viewports preserve both illustrations at their original coor
 
 test("the artwork fills the viewport without letterboxing or stretching the cat", () => {
   for (const [width, height] of [
-    [320, 568], [393, 874], [430, 932], [768, 1024], [844, 390],
-    [1024, 768], [1363, 936], [1440, 900], [3440, 1440], [3840, 2160], [5120, 1440],
+    [320, 568],
+    [393, 874],
+    [430, 932],
+    [768, 1024],
+    [844, 390],
+    [1024, 768],
+    [1363, 936],
+    [1440, 900],
+    [3440, 1440],
+    [3840, 2160],
+    [5120, 1440],
   ]) {
     const { w, h, visibleWidth, visibleHeight, horizon, desk, deskScale } = layout(width, height);
     assert.ok(visibleWidth <= w && visibleHeight <= h);
