@@ -46,7 +46,7 @@ export class Daylight {
 // Crop in artwork coordinates. Text stays in CSS pixels regardless of the crop or DPR.
 export function layout(width: number, height: number, dpr = 1) {
   const aspect = width / height;
-  const mobile = aspect < 0.9;
+  const mobile = aspect < 0.8;
   const w = mobile ? 390 : 1440;
   const h = mobile ? 844 : 900;
   const visibleWidth = Math.min(w, h * aspect);
@@ -56,17 +56,35 @@ export function layout(width: number, height: number, dpr = 1) {
   const horizon = Math.min(
     offset * (mobile ? 0.535 : 0.265),
     visibleHeight * (mobile ? 0.75 : 0.7) - (mobile ? 600 : 587),
-    visibleHeight - (mobile ? 755 : 775),
+    mobile ? visibleHeight - 755 : 0,
   );
-  const deskScale = Math.min(1, visibleWidth / w);
-  const desk = visibleHeight - h * deskScale + Math.min(mobile ? 46 : 76, -offset * (mobile ? 0.24 : 0.265));
+  // Keep the cat in frame on ultrawide screens. Only the empty tabletop extends to the left.
+  const deskScale = Math.min(visibleWidth / w, mobile ? 1 : visibleHeight / 715);
+  const desk =
+    visibleHeight - h * deskScale + Math.min(mobile ? 46 : 56 * deskScale, -offset * (mobile ? 0.24 : 0.265));
+  const deskLeft = !mobile && visibleHeight < 715 ? visibleWidth - w * deskScale : 0;
+  const compact = height < 500 && !mobile;
 
   // Choose an integer number of device pixels per dot near the native art density.
   const density = mobile ? 2 : 1;
   const dot = Math.max(1, Math.round((width * dpr) / (visibleWidth * density)));
   const pixelsX = Math.round((width * dpr) / dot);
   const pixelsY = Math.round((height * dpr) / dot);
-  return { mobile, w, h, visibleWidth, visibleHeight, horizon, desk, deskScale, pixelsX, pixelsY, density };
+  return {
+    mobile,
+    w,
+    h,
+    visibleWidth,
+    visibleHeight,
+    horizon,
+    desk,
+    deskScale,
+    deskLeft,
+    compact,
+    pixelsX,
+    pixelsY,
+    density,
+  };
 }
 
 export type Layout = ReturnType<typeof layout>;

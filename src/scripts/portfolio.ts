@@ -93,7 +93,7 @@ export function start() {
   function resize() {
     const next = layout(innerWidth, innerHeight, devicePixelRatio);
     // Very small windows and high browser zoom need text that can reflow.
-    if (innerWidth < 320 || innerHeight < 320) {
+    if (innerWidth < 320 || innerHeight < 320 || (innerWidth < 460 && innerHeight < 450)) {
       useDocument();
       return;
     }

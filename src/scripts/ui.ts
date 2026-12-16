@@ -69,7 +69,7 @@ export function positionSections(p: number, { mobile }: Layout) {
   const bar = curve(p, 0.42, 0.84);
   const slide = curve(p - 1, 0.075, 0.925);
   indicator.style.opacity = String(bar);
-  indicator.style.translate = (mobile ? 52 : 72) * slide + "px";
+  indicator.style.translate = `calc(var(--nav-width) * ${slide})`;
   indicator.style.width = (mobile ? 22 : 26) * bar + Math.sin(Math.PI * slide) * (mobile ? 11 : 17) + "px";
 }
 

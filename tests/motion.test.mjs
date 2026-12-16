@@ -61,10 +61,12 @@ test("the reference viewports preserve both illustrations at their original coor
 
 test("the artwork fills the viewport without letterboxing or stretching the cat", () => {
   for (const [width, height] of [
+    [320, 480],
     [320, 568],
     [393, 874],
     [430, 932],
     [768, 1024],
+    [650, 780],
     [844, 390],
     [1024, 768],
     [1363, 936],
@@ -73,12 +75,21 @@ test("the artwork fills the viewport without letterboxing or stretching the cat"
     [3840, 2160],
     [5120, 1440],
   ]) {
-    const { w, h, visibleWidth, visibleHeight, horizon, desk, deskScale } = layout(width, height);
+    const { w, h, visibleWidth, visibleHeight, horizon, desk, deskScale, deskLeft } = layout(width, height);
     assert.ok(visibleWidth <= w && visibleHeight <= h);
     assert.ok(Math.abs(visibleWidth / visibleHeight - width / height) < 1e-6);
     assert.ok(horizon <= 0 && horizon + h >= visibleHeight - 1e-6);
     assert.ok(deskScale <= 1);
+    assert.ok(Math.abs(deskLeft + w * deskScale - visibleWidth) < 1e-6);
     assert.ok(desk + h * deskScale >= visibleHeight - 1e-6);
+  }
+});
+
+test("the window and tabletop leave the sleeping cat in frame on wide screens", () => {
+  for (const width of [2560, 3440, 5120]) {
+    const { desk, deskScale, visibleHeight } = layout(width, 1440);
+    assert.ok(desk + 280 * deskScale > 0, "tail tip");
+    assert.ok(desk + 840 * deskScale <= visibleHeight, "front paw");
   }
 });
 

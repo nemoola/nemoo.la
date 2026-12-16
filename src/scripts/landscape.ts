@@ -67,11 +67,13 @@ function drawScene(
   if (!reduced) waves(at(coastX, horizon), time, mobile);
   draw(layers.sky, coastX, skyTop, cloud * (night ? 1 : back + (1 - back) * skyMix));
   if (night) {
-    const diameter = mobile ? 90 : 165;
-    const moonY = (mobile ? 325 : 66) - horizon * (mobile ? 0.45 : 0.53);
+    const diameter = Math.min(mobile ? 90 : 165, visibleHeight * (mobile ? 0.14 : 0.205));
+    const moonY = mobile
+      ? 325 - horizon * 0.38
+      : Math.max(66 - horizon * 0.53, visibleHeight * (size.compact ? 0.19 : 0.06) - horizon);
     draw(
       scenes.night.moon,
-      coastX + (mobile ? 204 + Math.max(-52, horizon * 0.23) : 826),
+      coastX + (mobile ? 204 + Math.max(-25, horizon * 0.15) : 826),
       skyTop + moonY,
       cloud * (1 - curve(p, 0.013, 0.465)),
       diameter,
@@ -84,17 +86,29 @@ function drawScene(
     const animateSky = night ? stars : gulls;
     animateSky(at(coastX, horizon, 1 - curve(p, 0.2, 0.68)), time, mobile);
   }
+  const windowScale = size.deskLeft > 0 ? deskScale : 1;
   draw(
     layers.window,
-    visibleWidth - w + (mobile ? 158 : 350) * curve(p, 0, 0.742),
-    Math.min(0, desk * (mobile ? 1 : 0.35)),
+    visibleWidth - w * windowScale + (mobile ? 158 : 350) * curve(p, 0, 0.742),
+    mobile ? Math.min(0, desk) : 0,
+    1,
+    w * windowScale,
+    h * windowScale,
   );
   if (p < 1) {
-    ctx.translate(0, desk);
+    ctx.translate(size.deskLeft, desk);
     ctx.scale(deskScale, deskScale);
     const x = (mobile ? 182 : 464) * curve(p, 0.373, 0.987);
     const y = (mobile ? 434 : 671) * curve(p, 0.045, 0.979);
-    draw(layers.desk, x, y);
+    if (size.deskLeft > 0) {
+      const extra = size.deskLeft / deskScale;
+      const split = 700; // The cat starts to the right of this point in the desktop illustration.
+      ctx.globalAlpha = 1;
+      ctx.drawImage(layers.desk, 0, 0, split, h, x - extra, y, split + extra, h);
+      ctx.drawImage(layers.desk, split, 0, w - split, h, x + split, y, w - split, h);
+    } else {
+      draw(layers.desk, x, y);
+    }
     if (!reduced) deskEffects(at(x, y), time, mobile);
   }
   ctx.globalAlpha = 1;
