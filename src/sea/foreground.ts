@@ -39,11 +39,14 @@ export function typeName(t: number, mobile: boolean) {
       1 - curve(t, 0.21, 0.33) + curve(t, 0.46, 0.584) - curve(t, 1.746, 1.867) + curve(t, 2.115, 2.235),
     ),
   );
+  // The caret retreats while the three glyphs fade at their original positions.
+  let count = 0;
   [1.1, 1.232, 1.362].forEach((start, i) => {
     const alpha = curve(t, start, start + 0.059) * erase;
     letters[i].style.opacity = String(alpha);
-    letters[i].style.width = ((mobile ? 131 : 223) / 3) * alpha + "px";
+    count += alpha;
   });
+  heading.style.setProperty("--typed", String(count / letters.length));
 }
 
 export function positionSections(p: number, { mobile, scale }: Layout) {
