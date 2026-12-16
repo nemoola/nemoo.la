@@ -1,7 +1,6 @@
-import { bindFeedback } from "./feedback";
 import { createLandscape, loadScenes, type Scenes } from "./landscape";
 import { clamp, Daylight, layout, period, smooth } from "./motion";
-import { paintTheme, positionSections, sections, typeName } from "./foreground";
+import { bindFeedback, paintTheme, positionSections, sections, typeName } from "./ui";
 
 export function start() {
   const root = document.documentElement;

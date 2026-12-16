@@ -54,13 +54,3 @@ export function layout(width: number, height: number) {
 }
 
 export type Layout = ReturnType<typeof layout>;
-
-export type Track = [number, number, string][];
-export interface Effect {
-  name: string;
-  z: number;
-  src: [number, number, number, number];
-  box: [number, number, number, number];
-  tracks: Partial<Record<"OPACITY" | "SCALE_XY" | "TRANSLATION_X" | "TRANSLATION_Y", Track>>;
-  opacity: number;
-}

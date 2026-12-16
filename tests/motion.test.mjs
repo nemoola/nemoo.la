@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Daylight, curve, layout, period } from "../src/sea/motion.ts";
+import { Daylight, curve, layout, period } from "../src/scripts/motion.ts";
 
 test("day and night share a continuous, reversible exposure", () => {
   const light = new Daylight();
