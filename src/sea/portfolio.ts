@@ -64,7 +64,10 @@ export function start() {
       typeName(active ? seconds : 0, size.mobile);
       typing = active;
     }
-    if (scenes) landscape!.draw(scenes, size, (ms % period) / 1000, p, blend, reduce.matches);
+    if (scenes) {
+      landscape!.draw(scenes, size, (ms % period) / 1000, p, blend, reduce.matches);
+      if (lastProgress === -1) root.removeAttribute("data-loading");
+    }
     lastDraw = now;
     lastBlend = blend;
     lastProgress = p;
@@ -79,6 +82,7 @@ export function start() {
     distance = 0;
     travel = undefined;
     root.removeAttribute("data-scene");
+    root.removeAttribute("data-loading");
     document.body.style.height = "";
     sections.forEach((el) => {
       el.inert = false;
@@ -128,7 +132,6 @@ export function start() {
     stage.style.setProperty("--zoom", String(zoom));
     stage.style.setProperty("--scale", String(scale));
     stage.style.setProperty("--offset", -Math.min(64, (900 - visible) * 0.72) + "px");
-    landscape!.resize(size);
     distance = Math.max(
       460,
       Math.round(Math.min(screen.availHeight || innerHeight, 1.23 * innerHeight) * 0.93),

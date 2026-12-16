@@ -122,14 +122,16 @@ export function createLandscape(canvas: HTMLCanvasElement) {
   if (!ctx || !mix) return;
 
   return {
-    resize(size: Layout) {
+    draw(scenes: Scenes, size: Layout, time: number, progress: number, blend: number, reduced: boolean) {
+      // Resize and repaint in the same frame so the browser never displays a cleared canvas.
       const { zoom, w, visible, mobile } = size;
       const ratio = Math.min(zoom * devicePixelRatio, zoom * (mobile ? 2.65 : 1.6), 2048 / w);
-      canvas.hidden = true;
-      canvas.width = mix.canvas.width = Math.round(w * ratio);
-      canvas.height = mix.canvas.height = Math.round(visible * ratio);
-    },
-    draw(scenes: Scenes, size: Layout, time: number, progress: number, blend: number, reduced: boolean) {
+      const width = Math.round(w * ratio);
+      const height = Math.round(visible * ratio);
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = mix.canvas.width = width;
+        canvas.height = mix.canvas.height = height;
+      }
       canvas.hidden = false;
       drawScene(ctx, scenes[blend === 1 ? 1 : 0], size, time, progress, reduced);
       // Only composite complete environments, so occluded layers never show through.

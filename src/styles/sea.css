@@ -1,3 +1,23 @@
+[data-loading] body::before {
+  content: "nemoo.la";
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 700 20px system-ui, sans-serif;
+  letter-spacing: -1px;
+  pointer-events: none;
+}
+[data-loading] #stage {
+  opacity: 0;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-scene] #stage {
+    transition: opacity 320ms;
+  }
+}
+
 /* The scene and the foreground share the design's logical coordinate system. */
 [data-scene] {
   overscroll-behavior-y: none;
