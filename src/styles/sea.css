@@ -237,6 +237,8 @@
   height: 14px;
 }
 [data-scene="mobile"] .lists {
+  /* Extend the mask to the viewport edge when scaling around the 26px inset. */
+  width: calc(26px + 364px / var(--scale));
   mask-image: linear-gradient(
     transparent calc(70px / var(--scale)),
     black 103px,
