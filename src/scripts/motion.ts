@@ -62,9 +62,10 @@ export function layout(width: number, height: number, dpr = 1) {
   // On wide monitors leave a strip of open water between the copy and the desk.
   const large = mobile ? 0 : curve(width, 1580, 3200);
   const scale = mobile ? Math.min(w / 702, h / 1210) : Math.min(w / 1680, h / 890) * (1 - 0.125 * large);
+  // The glass extends to x=863 in desk coordinates. Keep another 32 dots clear.
   const catX = mobile
     ? (w - 710 * scale) / 2
-    : Math.min(w - 842 * scale, (0.735 - large * 0.031) * w - 360 * scale);
+    : Math.min(w - 895 * scale, (0.735 - large * 0.031) * w - 360 * scale);
   const catY = h - 622 * scale;
   return { mobile, w, h, pixelsX, pixelsY, unit, horizon, listHorizon, catX, catY, scale };
 }

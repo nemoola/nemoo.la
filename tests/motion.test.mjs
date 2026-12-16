@@ -76,6 +76,7 @@ test("the sky and water fill the visible grid throughout the scroll", () => {
       assert.ok(h - horizon <= 960 - 220, "water below the shoreline");
       assert.ok(catY >= 0 && catY + 592 * scale <= h, "tail and front paw");
       assert.ok(catX + 20 * scale >= 0 && catX + 660 * scale <= w, "back and ears");
+      if (!mobile) assert.ok(catX + (685 + 178 + 30) * scale <= w, "clearance beyond the glass");
     }
   }
 });

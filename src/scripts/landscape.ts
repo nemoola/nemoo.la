@@ -69,6 +69,8 @@ function drawScene(
   const skyX = (w - skyWidth) * 0.56;
   const lift = reveal * (mobile ? 48 : 65);
   draw(scene.sky, skyX, -lift, skyWidth, horizon + lift + 2 / unit);
+  // Keep the bright cloud rims below the contrast of the white list text.
+  if (night && reveal > 0) dot(0, 0, w, horizon + 2 / unit, "#051136", 0.58 * reveal);
   const bayX = mobile ? (w - 1920) * 0.818 : (w - 1920) * 0.67;
   draw(scene.bay, bayX, horizon - 220);
   if (scene.moon) {
