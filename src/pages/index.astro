@@ -4,6 +4,7 @@ import HistorySection from "../components/sections/HistorySection.astro";
 import ProfileSection from "../components/sections/ProfileSection.astro";
 import WorkSection from "../components/sections/WorkSection.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import "../styles/sea.css";
 ---
 
 <BaseLayout
@@ -21,4 +22,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       </div>
     </main>
   </div>
+  <script>
+    import { start } from "../sea/portfolio";
+    start();
+  </script>
 </BaseLayout>
