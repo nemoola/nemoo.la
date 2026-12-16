@@ -75,10 +75,14 @@ test("the artwork fills the viewport without letterboxing or stretching the cat"
     [3840, 2160],
     [5120, 1440],
   ]) {
-    const { w, h, visibleWidth, visibleHeight, horizon, desk, deskScale, deskLeft } = layout(width, height);
+    const { w, h, visibleWidth, visibleHeight, horizon, listHorizon, desk, deskScale, deskLeft } = layout(
+      width,
+      height,
+    );
     assert.ok(visibleWidth <= w && visibleHeight <= h);
     assert.ok(Math.abs(visibleWidth / visibleHeight - width / height) < 1e-6);
     assert.ok(horizon <= 0 && horizon + h >= visibleHeight - 1e-6);
+    assert.ok(listHorizon >= horizon && listHorizon <= 0);
     assert.ok(deskScale <= 1);
     assert.ok(Math.abs(deskLeft + w * deskScale - visibleWidth) < 1e-6);
     assert.ok(desk + h * deskScale >= visibleHeight - 1e-6);

@@ -37,7 +37,7 @@ function drawScene(
   progress: number,
   reduced: boolean,
 ) {
-  const { mobile, w, h, visibleWidth, visibleHeight, horizon, desk, deskScale } = size;
+  const { mobile, w, h, visibleWidth, visibleHeight, desk, deskScale } = size;
   const layers = night ? scenes.night : scenes.day;
   const scaleX = ctx.canvas.width / visibleWidth;
   const scaleY = ctx.canvas.height / visibleHeight;
@@ -57,6 +57,7 @@ function drawScene(
   }
 
   const p = clamp(progress);
+  const horizon = size.horizon + (size.listHorizon - size.horizon) * curve(p, 0.035, 0.99);
   const skyTop = horizon - (mobile ? 46 : 54) * curve(p, 0.035, 0.99);
   const skyMix = curve(p, 0.053, 0.905);
   const fade = night ? (mobile ? 0.61 : 0.68) : mobile ? 0.32 : 0.18;

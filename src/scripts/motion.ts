@@ -58,6 +58,10 @@ export function layout(width: number, height: number, dpr = 1) {
     visibleHeight * (mobile ? 0.75 : 0.7) - (mobile ? 600 : 587),
     mobile ? visibleHeight - 755 : 0,
   );
+  // On the shortest phones, let the last history entry clear the bright clouds.
+  const listHorizon = mobile
+    ? Math.min(0, horizon + visibleHeight * 0.09 * (1 - curve(height, 480, 580)))
+    : horizon;
   // Keep the cat in frame on ultrawide screens. Only the empty tabletop extends to the left.
   const deskScale = Math.min(visibleWidth / w, mobile ? 1 : visibleHeight / 715);
   const desk =
@@ -77,6 +81,7 @@ export function layout(width: number, height: number, dpr = 1) {
     visibleWidth,
     visibleHeight,
     horizon,
+    listHorizon,
     desk,
     deskScale,
     deskLeft,
