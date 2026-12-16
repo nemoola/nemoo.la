@@ -19,8 +19,8 @@ const { title, description } = Astro.props;
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content="#eaf5ff" />
     <link rel="icon" href="/icons/moon.png" type="image/png" />
-    <link rel="preload" as="image" href="/illustrations/mobile/day/coast.webp" media="(aspect-ratio < 21/20)" />
-    <link rel="preload" as="image" href="/illustrations/desktop/day/coast.webp" media="(aspect-ratio >= 21/20)" />
+    <link rel="preload" as="image" href="/illustrations/mobile/day/coast.webp" media="(aspect-ratio < 9/10)" />
+    <link rel="preload" as="image" href="/illustrations/desktop/day/coast.webp" media="(aspect-ratio >= 9/10)" />
     <script is:inline>
       // Avoid showing the document layout before the first frame. Fail open if the module never loads.
       document.documentElement.setAttribute("data-loading", "");

@@ -49,11 +49,10 @@ export function typeName(t: number, mobile: boolean) {
   heading.style.setProperty("--typed", String(count / letters.length));
 }
 
-export function positionSections(p: number, { mobile, scale }: Layout) {
+export function positionSections(p: number, { mobile }: Layout) {
   const leaving = curve(p, 0.013, 0.465);
   const arriving = curve(p, 0.32, 0.82);
   const z = curve(p - 1, 0.028, 0.972);
-  const shift = mobile ? 458 : 486;
   const current = p < 0.45 ? 0 : p < 1.5 ? 1 : 2;
   sections.forEach((el, i) => {
     el.inert = i !== current;
@@ -61,10 +60,11 @@ export function positionSections(p: number, { mobile, scale }: Layout) {
     else nav[i].removeAttribute("aria-current");
   });
   profile.style.opacity = String(1 - leaving);
-  profile.style.translate = "0 " + (mobile ? -57 : -84) * scale * leaving + "px";
+  profile.style.translate = "0 " + (mobile ? -57 : -84) * leaving + "px";
   work.style.opacity = String(arriving);
-  work.style.translate = "0 " + (68 * (1 - arriving) - shift * z) + "px";
-  history.style.translate = "0 " + shift * (1 - z) + "px";
+  work.style.setProperty("--enter", 68 * (1 - arriving) + "px");
+  work.style.setProperty("--move", String(-z));
+  history.style.setProperty("--move", String(1 - z));
   history.style.opacity = z === 0 ? "0" : "1";
   const bar = curve(p, 0.42, 0.84);
   const slide = curve(p - 1, 0.075, 0.925);

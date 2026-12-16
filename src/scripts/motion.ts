@@ -43,14 +43,29 @@ export class Daylight {
   }
 }
 
-export function layout(width: number, height: number) {
-  const mobile = width / height < 1.05;
+// Crop in artwork coordinates. Text stays in CSS pixels regardless of the crop or DPR.
+export function layout(width: number, height: number, dpr = 1) {
+  const aspect = width / height;
+  const mobile = aspect < 0.9;
   const w = mobile ? 390 : 1440;
   const h = mobile ? 844 : 900;
-  const zoom = Math.min(width, height * (mobile ? 0.59 : 1.894)) / w;
-  const visible = Math.min(h, height / zoom);
-  const scale = 1 - (mobile ? 0.61 : 0.55) * (1 - visible / h);
-  return { mobile, w, h, zoom, visible, scale };
+  const visibleWidth = Math.min(w, h * aspect);
+  const visibleHeight = Math.min(h, w / aspect);
+  const offset = visibleHeight - h;
+  // Leave sky for the copy, but keep the horizon on screen even on ultrawide displays.
+  const horizon = Math.min(
+    offset * (mobile ? 0.535 : 0.265),
+    visibleHeight * (mobile ? 0.75 : 0.7) - (mobile ? 600 : 587),
+  );
+  const deskScale = Math.min(1, visibleWidth / w);
+  const desk = visibleHeight - h * deskScale + Math.min(mobile ? 46 : 76, -offset * (mobile ? 0.24 : 0.265));
+
+  // Choose an integer number of device pixels per dot near the native art density.
+  const density = mobile ? 2 : 1;
+  const dot = Math.max(1, Math.round((width * dpr) / (visibleWidth * density)));
+  const pixelsX = Math.round((width * dpr) / dot);
+  const pixelsY = Math.round((height * dpr) / dot);
+  return { mobile, w, h, visibleWidth, visibleHeight, horizon, desk, deskScale, pixelsX, pixelsY, density };
 }
 
 export type Layout = ReturnType<typeof layout>;

@@ -37,13 +37,14 @@ function drawScene(
   progress: number,
   reduced: boolean,
 ) {
-  const { mobile, w, h, visible } = size;
+  const { mobile, w, h, visibleWidth, visibleHeight, horizon, desk, deskScale } = size;
   const layers = night ? scenes.night : scenes.day;
-  const ratio = ctx.canvas.width / w;
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  const offset = visible - h;
-  const horizon = offset * (mobile ? 0.535 : 0.265);
-  const desk = offset * (mobile ? 0.76 : 0.735);
+  const scaleX = ctx.canvas.width / visibleWidth;
+  const scaleY = ctx.canvas.height / visibleHeight;
+  const coastX = (visibleWidth - w) * (mobile ? 0.5 : 0.7);
+  ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+  ctx.imageSmoothingEnabled = scaleX < size.density;
+  ctx.imageSmoothingQuality = "high";
 
   function draw(image: HTMLImageElement, x: number, y: number, alpha = 1, width = w, height = h) {
     if (alpha <= 0.002) return;
@@ -62,31 +63,33 @@ function drawScene(
   const cloud = 1 - fade * curve(p, 0.1, 0.84);
   const back = mobile ? 0.27 : 0.04;
 
-  draw(layers.coast, 0, horizon);
-  if (!reduced) waves(at(0, horizon), time, mobile);
-  draw(layers.sky, 0, skyTop, cloud * (night ? 1 : back + (1 - back) * skyMix));
+  draw(layers.coast, coastX, horizon);
+  if (!reduced) waves(at(coastX, horizon), time, mobile);
+  draw(layers.sky, coastX, skyTop, cloud * (night ? 1 : back + (1 - back) * skyMix));
   if (night) {
     const diameter = mobile ? 90 : 165;
-    const moonY = mobile ? 325 - offset * 0.24 : 66 - offset * 0.14;
+    const moonY = (mobile ? 325 : 66) - horizon * (mobile ? 0.45 : 0.53);
     draw(
       scenes.night.moon,
-      mobile ? 204 : 826,
+      coastX + (mobile ? 204 : 826),
       skyTop + moonY,
       cloud * (1 - curve(p, 0.013, 0.465)),
       diameter,
       diameter,
     );
   } else {
-    draw(scenes.day.clouds, 0, skyTop, (1 - skyMix) * (mobile ? 0.385 : 0.82) * cloud);
+    draw(scenes.day.clouds, coastX, skyTop, (1 - skyMix) * (mobile ? 0.385 : 0.82) * cloud);
   }
   if (!reduced) {
     const animateSky = night ? stars : gulls;
-    animateSky(at(0, horizon, 1 - curve(p, 0.2, 0.68)), time, mobile);
+    animateSky(at(coastX, horizon, 1 - curve(p, 0.2, 0.68)), time, mobile);
   }
-  draw(layers.window, (mobile ? 158 : 350) * curve(p, 0, 0.742), desk);
+  draw(layers.window, visibleWidth - w + (mobile ? 158 : 350) * curve(p, 0, 0.742), Math.min(0, desk));
   if (p < 1) {
+    ctx.translate(0, desk);
+    ctx.scale(deskScale, deskScale);
     const x = (mobile ? 182 : 464) * curve(p, 0.373, 0.987);
-    const y = desk + (mobile ? 434 : 671) * curve(p, 0.045, 0.979);
+    const y = (mobile ? 434 : 671) * curve(p, 0.045, 0.979);
     draw(layers.desk, x, y);
     if (!reduced) deskEffects(at(x, y), time, mobile);
   }
@@ -101,10 +104,7 @@ export function createLandscape(canvas: HTMLCanvasElement) {
   return {
     draw(scenes: Scenes, size: Layout, time: number, progress: number, blend: number, reduced: boolean) {
       // Resize and repaint in the same frame so the browser never displays a cleared canvas.
-      const { zoom, w, visible, mobile } = size;
-      const ratio = Math.min(zoom * devicePixelRatio, zoom * (mobile ? 2.65 : 1.6), 2048 / w);
-      const width = Math.round(w * ratio);
-      const height = Math.round(visible * ratio);
+      const { pixelsX: width, pixelsY: height } = size;
       if (canvas.width !== width || canvas.height !== height) {
         canvas.width = mix.canvas.width = width;
         canvas.height = mix.canvas.height = height;

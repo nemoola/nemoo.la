@@ -4,7 +4,6 @@ import { bindFeedback, paintTheme, positionSections, sections, typeName } from "
 
 export function start() {
   const root = document.documentElement;
-  const stage = document.getElementById("stage")!;
   const button = document.querySelector<HTMLButtonElement>("#theme")!;
   const landscape = createLandscape(document.querySelector<HTMLCanvasElement>("#landscape")!);
   if (!landscape) return;
@@ -13,7 +12,7 @@ export function start() {
   const light = new Daylight();
   let clock = performance.now();
   let started = false;
-  let size = layout(innerWidth, innerHeight);
+  let size = layout(innerWidth, innerHeight, devicePixelRatio);
   let scenes: Scenes | undefined;
   let loadingMobile: boolean | undefined;
   let distance = 0;
@@ -92,7 +91,7 @@ export function start() {
   }
 
   function resize() {
-    const next = layout(innerWidth, innerHeight);
+    const next = layout(innerWidth, innerHeight, devicePixelRatio);
     // Very small windows and high browser zoom need text that can reflow.
     if (innerWidth < 320 || innerHeight < 320) {
       useDocument();
@@ -125,12 +124,6 @@ export function start() {
         });
     }
     root.dataset.scene = size.mobile ? "mobile" : "desktop";
-    const { w, visible, zoom, scale } = size;
-    stage.style.width = w + "px";
-    stage.style.height = visible + "px";
-    stage.style.setProperty("--zoom", String(zoom));
-    stage.style.setProperty("--scale", String(scale));
-    stage.style.setProperty("--offset", -Math.min(64, (900 - visible) * 0.72) + "px");
     distance = Math.max(
       460,
       Math.round(Math.min(screen.availHeight || innerHeight, 1.23 * innerHeight) * 0.93),
