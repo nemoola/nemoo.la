@@ -43,53 +43,29 @@ export class Daylight {
   }
 }
 
-// Crop in artwork coordinates. Text stays in CSS pixels regardless of the crop or DPR.
+// Keep artwork on one device-pixel grid. DOM type has its own scale in CSS.
 export function layout(width: number, height: number, dpr = 1) {
-  const aspect = width / height;
-  const mobile = aspect < 0.8;
-  const w = mobile ? 390 : 1440;
-  const h = mobile ? 844 : 900;
-  const visibleWidth = Math.min(w, h * aspect);
-  const visibleHeight = Math.min(h, w / aspect);
-  const offset = visibleHeight - h;
-  // Leave sky for the copy, but keep the horizon on screen even on ultrawide displays.
-  const horizon = Math.min(
-    offset * (mobile ? 0.535 : 0.265),
-    visibleHeight * (mobile ? 0.75 : 0.7) - (mobile ? 600 : 587),
-    mobile ? visibleHeight - 755 : 0,
-  );
-  // On the shortest phones, let the last history entry clear the bright clouds.
-  const listHorizon = mobile
-    ? Math.min(0, horizon + visibleHeight * 0.09 * (1 - curve(height, 480, 580)))
-    : horizon;
-  // Keep the cat in frame on ultrawide screens. Only the empty tabletop extends to the left.
-  const deskScale = Math.min(visibleWidth / w, mobile ? 1 : visibleHeight / 715);
-  const desk =
-    visibleHeight - h * deskScale + Math.min(mobile ? 46 : 56 * deskScale, -offset * (mobile ? 0.24 : 0.265));
-  const deskLeft = !mobile && visibleHeight < 715 ? visibleWidth - w * deskScale : 0;
-  const compact = height < 500 && !mobile;
+  const mobile = width / height < 0.8;
+  const nativeWidth = mobile ? 780 : 1920;
+  const maxHeight = mobile ? 1960 : 1400;
+  const dots = Math.max(1, Math.round(dpr * Math.max(width / nativeWidth, height / maxHeight)));
+  const pixelsX = Math.round((width * dpr) / dots);
+  const pixelsY = Math.round((height * dpr) / dots);
+  const unit = Math.max(pixelsX / nativeWidth, pixelsY / maxHeight);
+  const w = pixelsX / unit;
+  const h = pixelsY / unit;
+  const horizon = h * (mobile ? 0.627 : 0.649);
+  const listHorizon =
+    h * (mobile ? 0.713 : 0.649) +
+    h * (mobile ? 0.123 : 0.09) * (1 - curve(height, mobile ? 480 : 320, mobile ? 680 : 520));
 
-  // Choose an integer number of device pixels per dot near the native art density.
-  const density = mobile ? 2 : 1;
-  const dot = Math.max(1, Math.round((width * dpr) / (visibleWidth * density)));
-  const pixelsX = Math.round((width * dpr) / dot);
-  const pixelsY = Math.round((height * dpr) / dot);
-  return {
-    mobile,
-    w,
-    h,
-    visibleWidth,
-    visibleHeight,
-    horizon,
-    listHorizon,
-    desk,
-    deskScale,
-    deskLeft,
-    compact,
-    pixelsX,
-    pixelsY,
-    density,
-  };
+  // On wide monitors leave a strip of open water between the copy and the desk.
+  const large = mobile ? 0 : curve(width, 1580, 3200);
+  const scale = mobile ? Math.min(w / 702, h / 1210) : Math.min(w / 1680, h / 890) * (1 - 0.125 * large);
+  const catX = mobile
+    ? (w - 710 * scale) / 2
+    : Math.min(w - 842 * scale, (0.735 - large * 0.031) * w - 360 * scale);
+  const catY = h - 622 * scale;
+  return { mobile, w, h, pixelsX, pixelsY, unit, horizon, listHorizon, catX, catY, scale };
 }
-
 export type Layout = ReturnType<typeof layout>;

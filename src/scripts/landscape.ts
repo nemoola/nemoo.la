@@ -1,120 +1,121 @@
-import { clamp, curve, type Layout } from "./motion";
-import { effects, waves, stars, gulls, deskEffects, type Paint } from "./effects";
+import { clamp, curve, period, type Layout } from "./motion";
+import { animateView, bubbles } from "./effects";
 
-async function loadImages<Name extends string>(directory: string, names: readonly Name[]) {
-  const images = {} as Record<Name, HTMLImageElement>;
-  await Promise.all(
-    names.map(async (name) => {
-      const image = new Image();
-      image.src = `/illustrations/${directory}/${name}.webp`;
-      await image.decode();
-      images[name] = image;
-    }),
-  );
-  return images;
+async function loadImage(path: string) {
+  const image = new Image();
+  image.src = "/pixel/" + path + ".png";
+  await image.decode();
+  return image;
 }
 
-export async function loadScenes(mobile: boolean) {
-  const directory = mobile ? "mobile" : "desktop";
-  const layers = ["coast", "sky", "window", "desk"] as const;
-  const [day, night, shared, cat] = await Promise.all([
-    loadImages(directory + "/day", [...layers, "clouds"]),
-    loadImages(directory + "/night", [...layers, "moon"]),
-    loadImages("effects", effects),
-    loadImages(directory, ["breath"]),
-  ]);
-  return { day, night, effects: { ...shared, ...cat } };
+async function loadScene(theme: "day" | "night", mobile: boolean) {
+  const load = (name: string) => loadImage(theme + "/" + name);
+  const [sky, bay, town, curtain, monitor, table, shade, keyboard, tail, back, face, paw, soda, moon] =
+    await Promise.all([
+      load(mobile ? "tall-sky" : "sky"),
+      load("bay"),
+      load("town"),
+      mobile ? null : load("curtain"),
+      mobile ? null : load("monitor"),
+      load("table"),
+      load("shade"),
+      load("keyboard"),
+      load("tail"),
+      load("back"),
+      load("face"),
+      load("paw"),
+      mobile ? null : load("soda"),
+      theme === "night" ? load("moon") : null,
+    ]);
+  return { sky, bay, town, curtain, monitor, table, shade, keyboard, tail, back, face, paw, soda, moon };
 }
-
+export const loadScenes = (mobile: boolean) =>
+  Promise.all([loadScene("day", mobile), loadScene("night", mobile)]);
 export type Scenes = Awaited<ReturnType<typeof loadScenes>>;
 
 function drawScene(
   ctx: CanvasRenderingContext2D,
-  scenes: Scenes,
-  night: boolean,
+  scene: Scenes[number],
   size: Layout,
   time: number,
   progress: number,
   reduced: boolean,
 ) {
-  const { mobile, w, h, visibleWidth, visibleHeight, desk, deskScale } = size;
-  const layers = night ? scenes.night : scenes.day;
-  const scaleX = ctx.canvas.width / visibleWidth;
-  const scaleY = ctx.canvas.height / visibleHeight;
-  const coastX = (visibleWidth - w) * (mobile ? 0.5 : 0.7);
-  ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
-  ctx.imageSmoothingEnabled = scaleX < size.density;
-  ctx.imageSmoothingQuality = "high";
-
-  function draw(image: HTMLImageElement, x: number, y: number, alpha = 1, width = w, height = h) {
-    if (alpha <= 0.002) return;
-    ctx.globalAlpha = alpha;
-    ctx.drawImage(image, x, y, width, height);
-  }
-  function at(x: number, y: number, gain = 1): Paint {
-    return (name, alpha, left, top, width, height) =>
-      draw(scenes.effects[name], x + left, y + top, gain * alpha, width, height);
-  }
-
+  const { w, h, unit, mobile, scale } = size;
+  const px = (v: number) => Math.round(unit * v);
   const p = clamp(progress);
-  const horizon = size.horizon + (size.listHorizon - size.horizon) * curve(p, 0.035, 0.99);
-  const skyTop = horizon - (mobile ? 46 : 54) * curve(p, 0.035, 0.99);
-  const skyMix = curve(p, 0.053, 0.905);
-  const fade = night ? (mobile ? 0.61 : 0.68) : mobile ? 0.32 : 0.18;
-  const cloud = 1 - fade * curve(p, 0.1, 0.84);
-  const back = mobile ? 0.27 : 0.04;
+  const reveal = curve(p, 0.035, 0.99);
+  const horizon = size.horizon + (size.listHorizon - size.horizon) * reveal;
+  const night = !!scene.moon;
+  ctx.imageSmoothingEnabled = false;
+  function draw(
+    image: HTMLImageElement,
+    x: number,
+    y: number,
+    width = image.width,
+    height = image.height,
+    alpha = 1,
+  ) {
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(image, px(x), px(y), px(width), px(height));
+  }
+  function dot(x: number, y: number, width: number, height: number, color: string, alpha: number) {
+    ctx.fillStyle = color;
+    ctx.globalAlpha = alpha;
+    ctx.fillRect(px(x), px(y), Math.max(1, px(width)), Math.max(1, px(height)));
+  }
+  // The shoreline is 220px below the top of the transparent headland.
+  const skyWidth = scene.sky.width;
+  const skyX = (w - skyWidth) * 0.56;
+  const lift = reveal * (mobile ? 48 : 65);
+  draw(scene.sky, skyX, -lift, skyWidth, horizon + lift + 2 / unit);
+  const bayX = mobile ? (w - 1920) * 0.818 : (w - 1920) * 0.67;
+  draw(scene.bay, bayX, horizon - 220);
+  if (scene.moon) {
+    const d = mobile ? Math.min(116, h * 0.077) : Math.min(144, h * 0.128);
+    const x = mobile ? w * 0.62 : w * 0.64;
+    const y = mobile ? h * 0.478 : h * (h < 660 ? 0.28 : 0.16);
+    draw(scene.moon, x - d / 2, y - d / 2 - lift, d, d, 1 - curve(p, 0.013, 0.465));
+  }
+  if (!reduced) animateView(dot, size, night, time, horizon, p);
 
-  draw(layers.coast, coastX, horizon);
-  if (!reduced) waves(at(coastX, horizon), time, mobile);
-  draw(layers.sky, coastX, skyTop, cloud * (night ? 1 : back + (1 - back) * skyMix));
-  if (night) {
-    const diameter = Math.min(mobile ? 90 : 165, visibleHeight * (mobile ? 0.14 : 0.205));
-    const moonY = mobile
-      ? 325 - horizon * 0.38
-      : Math.max(66 - horizon * 0.53, visibleHeight * (size.compact ? 0.19 : 0.06) - horizon);
-    draw(
-      scenes.night.moon,
-      coastX + (mobile ? 204 + Math.max(-25, horizon * 0.15) : 826),
-      skyTop + moonY,
-      cloud * (1 - curve(p, 0.013, 0.465)),
-      diameter,
-      diameter,
-    );
-  } else {
-    draw(scenes.day.clouds, coastX, skyTop, (1 - skyMix) * (mobile ? 0.385 : 0.82) * cloud);
+  // The skyline follows the horizon, but the rooftop cat stays in frame on wide displays.
+  const townY = h - 520 - Math.min(132, (h - horizon) * 0.32) * reveal;
+  draw(scene.town, (w - 1920) * 0.69, townY);
+  const windowShift = curve(p, 0, 0.742);
+  if (scene.curtain && scene.monitor && windowShift < 1) {
+    const edge = w + windowShift * 515 * scale;
+    const width = Math.min(w * 0.18, 392 * scale);
+    draw(scene.curtain, edge - width, 0, width * 1.08, h * 0.74);
+    draw(scene.monitor, edge - 183 * scale, h - 968 * scale, 325 * scale, 820 * scale);
   }
-  if (!reduced) {
-    const animateSky = night ? stars : gulls;
-    animateSky(at(coastX, horizon, 1 - curve(p, 0.2, 0.68)), time, mobile);
+  if (p === 1) return;
+  const drift = (mobile ? 185 : 450) * scale * curve(p, 0.373, 0.987);
+  const drop = 648 * scale * curve(p, 0.045, 0.979);
+  const x = size.catX + drift,
+    y = size.catY + drop;
+  const sprite = (image: HTMLImageElement, dx = 0, dy = 0) =>
+    draw(image, x + dx * scale, y + dy * scale, image.width * scale, image.height * scale);
+  draw(scene.table, 0, h - 269 * scale + drop, w, 320 * scale);
+  sprite(scene.shade, 0, 333);
+  sprite(scene.tail);
+  const breath = (time / (period / 1000)) * 4;
+  const liftBack =
+    (curve(breath % 1, 0.075, 0.445) - curve(breath % 1, 0.445, 0.93)) * (Math.floor(breath) % 2 ? 5 : 6);
+  sprite(scene.back, 0, reduced ? 0 : -liftBack);
+  sprite(scene.keyboard);
+  sprite(scene.face);
+  sprite(scene.paw);
+  if (scene.soda) {
+    sprite(scene.soda, 685, 35);
+    if (!reduced)
+      bubbles(
+        (u, v, a, b, c, alpha) =>
+          dot(x + (685 + u) * scale, y + (35 + v) * scale, a * scale, b * scale, c, alpha),
+        time,
+      );
   }
-  const windowScale = size.deskLeft > 0 ? deskScale : 1;
-  draw(
-    layers.window,
-    visibleWidth - w * windowScale + (mobile ? 158 : 350) * curve(p, 0, 0.742),
-    mobile ? Math.min(0, desk) : 0,
-    1,
-    w * windowScale,
-    h * windowScale,
-  );
-  if (p < 1) {
-    ctx.translate(size.deskLeft, desk);
-    ctx.scale(deskScale, deskScale);
-    const x = (mobile ? 182 : 464) * curve(p, 0.373, 0.987);
-    const y = (mobile ? 434 : 671) * curve(p, 0.045, 0.979);
-    if (size.deskLeft > 0) {
-      const extra = size.deskLeft / deskScale;
-      const split = 700; // The cat starts to the right of this point in the desktop illustration.
-      ctx.globalAlpha = 1;
-      ctx.drawImage(layers.desk, 0, 0, split, h, x - extra, y, split + extra, h);
-      ctx.drawImage(layers.desk, split, 0, w - split, h, x + split, y, w - split, h);
-    } else {
-      draw(layers.desk, x, y);
-    }
-    if (!reduced) deskEffects(at(x, y), time, mobile);
-  }
-  ctx.globalAlpha = 1;
 }
-
 export function createLandscape(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d", { alpha: false });
   const mix = document.createElement("canvas").getContext("2d", { alpha: false });
@@ -129,10 +130,10 @@ export function createLandscape(canvas: HTMLCanvasElement) {
         canvas.height = mix.canvas.height = height;
       }
       canvas.hidden = false;
-      drawScene(ctx, scenes, blend === 1, size, time, progress, reduced);
+      drawScene(ctx, scenes[blend === 1 ? 1 : 0], size, time, progress, reduced);
       // Only composite complete environments, so occluded layers never show through.
       if (blend > 0 && blend < 1) {
-        drawScene(mix, scenes, true, size, time, progress, reduced);
+        drawScene(mix, scenes[1], size, time, progress, reduced);
         ctx.resetTransform();
         ctx.globalAlpha = blend;
         ctx.drawImage(mix.canvas, 0, 0);

@@ -45,24 +45,11 @@ test("reduced motion can settle either direction in one frame", () => {
   }
 });
 
-test("the reference viewports preserve both illustrations at their original coordinates", () => {
-  for (const [w, h] of [
-    [1440, 900],
-    [390, 844],
-  ]) {
-    const size = layout(w, h);
-    assert.equal(size.visibleWidth, w);
-    assert.equal(size.visibleHeight, h);
-    assert.equal(size.horizon, 0);
-    assert.equal(size.desk, 0);
-    assert.equal(size.deskScale, 1);
-  }
-});
-
-test("the artwork fills the viewport without letterboxing or stretching the cat", () => {
+test("the sky and water fill the visible grid throughout the scroll", () => {
   for (const [width, height] of [
     [320, 480],
     [320, 568],
+    [320, 932],
     [393, 874],
     [430, 932],
     [768, 1024],
@@ -71,38 +58,36 @@ test("the artwork fills the viewport without letterboxing or stretching the cat"
     [1024, 768],
     [1363, 936],
     [1440, 900],
+    [2648, 1489],
     [3440, 1440],
     [3840, 2160],
     [5120, 1440],
   ]) {
-    const { w, h, visibleWidth, visibleHeight, horizon, listHorizon, desk, deskScale, deskLeft } = layout(
-      width,
-      height,
-    );
-    assert.ok(visibleWidth <= w && visibleHeight <= h);
-    assert.ok(Math.abs(visibleWidth / visibleHeight - width / height) < 1e-6);
-    assert.ok(horizon <= 0 && horizon + h >= visibleHeight - 1e-6);
-    assert.ok(listHorizon >= horizon && listHorizon <= 0);
-    assert.ok(deskScale <= 1);
-    assert.ok(Math.abs(deskLeft + w * deskScale - visibleWidth) < 1e-6);
-    assert.ok(desk + h * deskScale >= visibleHeight - 1e-6);
+    for (const dpr of [1, 1.45, 2, 3]) {
+      const { w, h, mobile, horizon, listHorizon, pixelsX, pixelsY, unit, catX, catY, scale } = layout(
+        width,
+        height,
+        dpr,
+      );
+      assert.equal(Math.round(w * unit), pixelsX);
+      assert.equal(Math.round(h * unit), pixelsY);
+      assert.ok(w <= (mobile ? 780 : 1920) + 1e-6);
+      assert.ok(horizon > 0 && horizon <= listHorizon && listHorizon < h);
+      assert.ok(h - horizon <= 960 - 220, "water below the shoreline");
+      assert.ok(catY >= 0 && catY + 592 * scale <= h, "tail and front paw");
+      assert.ok(catX + 20 * scale >= 0 && catX + 660 * scale <= w, "back and ears");
+    }
   }
 });
 
-test("the window and tabletop leave the sleeping cat in frame on wide screens", () => {
-  for (const width of [2560, 3440, 5120]) {
-    const { desk, deskScale, visibleHeight } = layout(width, 1440);
-    assert.ok(desk + 280 * deskScale > 0, "tail tip");
-    assert.ok(desk + 840 * deskScale <= visibleHeight, "front paw");
-  }
-});
-
-test("4K uses a 3x dot grid, including a 1920px viewport at 2x DPR", () => {
+test("a physical 4K screen uses a 2 × 2 dot grid at different zoom levels", () => {
   for (const dpr of [1, 1.5, 2]) {
     const frame = layout(3840 / dpr, 2160 / dpr, dpr);
-    assert.equal(frame.pixelsX, 1280);
-    assert.equal(frame.pixelsY, 720);
+    assert.equal(frame.pixelsX, 1920);
+    assert.equal(frame.pixelsY, 1080);
+    assert.equal(frame.unit, 1);
   }
+  assert.equal(layout(3840, 2160).scale, 1, "native sprite resolution");
 });
 
 test("the background holds at the activity section throughout the history transition", () => {

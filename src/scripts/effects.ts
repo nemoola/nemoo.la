@@ -1,88 +1,73 @@
-import { clamp, curve, period } from "./motion";
+import { curve, period, type Layout } from "./motion";
 
-// Coordinates follow the two original illustrations. The motion itself is shared.
-const waveList = ["wave-1", "wave-2", "wave-3"] as const;
-const starList = ["stars-1", "stars-2", "stars-3", "stars-4"] as const;
-export const effects = [
-  ...waveList,
-  "gulls-up",
-  "gulls-down",
-  ...starList,
-  "meteor",
-  "bubbles-1",
-  "bubbles-2",
-] as const;
-type Effect = (typeof effects)[number] | "breath";
-export type Paint = (name: Effect, opacity: number, x: number, y: number, w: number, h: number) => void;
-
-const turn = Math.PI * 2;
-const mobileRatio = 11 / 24;
+const turn = 2 * Math.PI;
 const cycle = period / 1000;
+const bright = "#ffffff";
+type Dot = (x: number, y: number, w: number, h: number, color: string, alpha: number) => void;
 
-export function waves(paint: Paint, t: number, mobile: boolean) {
-  // Whole cycles per loop keep the glints continuous when the clock wraps.
-  const bounds: [number, number, number, number] = mobile ? [-650, 600, 1156, 123] : [-75, 587, 1484, 157];
-  for (const [i, name] of waveList.entries()) {
-    const phase = (turn * (11 + i) * t) / cycle - 2.882 + i * 1.83;
-    const opacity = (0.328 + 0.296 * Math.sin(phase)) * (mobile ? 0.564 : 1);
-    paint(name, opacity, ...bounds);
+// Short runs of solid pixels keep the glints, wings and stars on the same grid as the PNGs.
+export function animateView(dot: Dot, size: Layout, night: boolean, t: number, horizon: number, p: number) {
+  const { w, mobile } = size;
+  const phase = (turn * t) / cycle;
+  function sparkle(x: number, y: number, r: number, alpha: number) {
+    dot(x - r, y, 2 * r + 1, 1, bright, alpha);
+    dot(x, y - r, 1, 2 * r + 1, bright, alpha);
+    if (r > 3) dot(x - 1, y - 1, 3, 3, bright, alpha);
+  }
+  for (let i = 0; i < 94; i++) {
+    const x = (i * 431) % w;
+    const y = horizon + 8 + ((i * 113) % 236);
+    const pulse = Math.max(0, Math.cos(phase * (11 + (i % 3)) + i * 1.83)) ** 4;
+    if (pulse < 0.03) continue;
+    dot(x, y, 4 + (i % 13), 2, night ? "#88ebff" : bright, pulse * 0.84);
+    if (i % 4 === 0) sparkle(x + 4, y, Math.round(5 * pulse), pulse);
+  }
+  const gain = 1 - curve(p, 0.2, 0.68);
+  if (!gain) return;
+  if (night) {
+    for (let i = 0; i < 29; i++) {
+      const x = (i * 311 + 43) % w;
+      if (x < w * 0.52 && x > w * 0.12) continue;
+      sparkle(
+        x,
+        (horizon * ((i * 27) % 82)) / 100,
+        2 + (i % 4),
+        gain * (0.47 + 0.4 * Math.sin(phase * (6 + (i % 4)) + i)),
+      );
+    }
+    const fall = curve(t, 1.51, 2.2);
+    if (fall > 0 && fall < 1) {
+      const x = w * (0.78 - fall * 0.26),
+        y = horizon * (0.04 + fall * 0.25);
+      for (let j = 0; j < 55; j++)
+        dot(x + j * 2, y - j, 3, 2, bright, gain * Math.sin(Math.PI * fall) * (1 - j / 55));
+      sparkle(x, y, 5, gain * Math.sin(Math.PI * fall));
+    }
+  } else {
+    const flight = (t - 0.1) / 4.86;
+    if (flight < 0 || flight > 1) return;
+    const fade = gain * curve(flight, 0, 0.23) * (1 - curve(flight, 0.7, 1));
+    for (const [i, span] of [11, 17, 12].entries()) {
+      const x = w * ((mobile ? -0.04 : 0.52) + flight * 0.27) + i * 49;
+      const y = horizon * (mobile ? 0.91 - flight * 0.135 : 0.29 - flight * 0.25) + [19, 0, 13][i];
+      const flap = Math.cos(turn * 8 * flight + i * 0.65);
+      for (let a = -span; a <= span; a++) {
+        const dy = Math.round(Math.abs(a) * flap * 0.54 + Math.sin((Math.abs(a) / span) * Math.PI) * 3.7);
+        dot(x + a, y - dy, 2, 3, "#5188b5", fade * 0.75);
+        dot(x + a, y - dy - 2, 2, 3, bright, fade);
+      }
+    }
   }
 }
 
-export function stars(paint: Paint, t: number, mobile: boolean) {
-  const bounds: [number, number, number, number] = mobile ? [113, -8, 310, 256] : [594, 1, 549, 454];
-  for (const [i, name] of starList.entries()) {
-    const phase = (turn * (6 + i) * t) / cycle - 2.612 + i * 2.1;
-    paint(name, 0.515 + 0.365 * Math.sin(phase), ...bounds);
-  }
-  if (t < 1.51 || t > 2.2) return;
-  const fade = curve(t, 1.51, 1.65) - 0.12 * curve(t, 1.65, 1.91) - 0.88 * curve(t, 1.91, 2.2);
-  const flight = curve(t, 1.51, 2.2);
-  const scale = mobile ? mobileRatio : 1;
-  const x = (mobile ? 206 : 675) + (144.375 - 285 * flight) * scale;
-  const y = (mobile ? 71 : 2) + (157.5 * flight - 78.75) * scale;
-  paint("meteor", fade, x, y, 231 * scale, 143 * scale);
-}
-
-export function gulls(paint: Paint, t: number, mobile: boolean) {
-  if (t < 0.1 || t > 4.96) return;
-  const flight = (t - 0.1) / 4.86;
-  const distance = mobile ? mobileRatio : 1;
-  const spread = 0.65 + 0.35 * Math.sin(Math.PI * flight);
-  const width = mobile ? 51.43 : 84.375;
-  const height = mobile ? 22.86 : 37.5;
-  const x = (mobile ? -6 : 848) + (393.75 * flight - 108.75) * distance;
-  const rise = 195 * flight + 9.375 * Math.sin(turn * flight);
-  const flap = Math.cos(turn * 8 * flight);
-  const y = (mobile ? 448 : 101) + (63.75 - rise + 1.125 * (1 - flap)) * distance;
-  const alpha = 0.92 * curve(flight, 0, 0.28) * (1 - curve(flight, 0.72, 1));
-  const left = x + (width * (1 - spread)) / 2;
-  const top = y + (height * (1 - spread)) / 2;
-  const mix = (1 + flap) / 2;
-  paint("gulls-up", alpha * mix, left, top, width * spread, height * spread);
-  paint("gulls-down", alpha * (1 - mix), left, top, width * spread, height * spread);
-}
-
-export function deskEffects(paint: Paint, t: number, mobile: boolean) {
-  const breath = (t / cycle) * 4;
-  const phase = breath % 1;
-  const lift = curve(phase, 0.075, 0.445) - curve(phase, 0.445, 0.93);
-  const offset = lift * (mobile ? 2.92 : 6.375) * (Math.floor(breath) % 2 ? 0.87 : 1);
-  if (mobile) {
-    paint("breath", lift, 35, 546.83 - offset, 155.44, 155.44);
-    return;
-  }
-  paint("breath", lift, 761.25, 441.5 - offset, 255, 255);
-  for (const i of [0, 1] as const) {
-    const age = (t % (cycle / 5)) - (i ? 0.4 : 0.09);
-    const fade = 0.73 * curve(age, 0, 0.49) - 0.11 * curve(age, 0.49, 1.55) - 0.62 * curve(age, 1.55, 2.1);
-    paint(
-      i ? "bubbles-2" : "bubbles-1",
-      clamp(fade),
-      1355.625,
-      533.375 - 28.125 * curve(age, 0, 2.1),
-      84.375,
-      187.5,
-    );
+export function bubbles(dot: Dot, t: number) {
+  for (let i = 0; i < 10; i++) {
+    const age = ((t * 5) / cycle + i * 0.31) % 1;
+    const x = 39 + ((i * 41) % 90) + Math.sin(age * turn) * 4,
+      y = 375 - age * 183;
+    const r = 2 + (i % 3),
+      alpha = Math.sin(age * Math.PI) * 0.87;
+    dot(x, y, r, 2, bright, alpha);
+    dot(x - 1, y + 1, 2, r, bright, alpha);
   }
 }
