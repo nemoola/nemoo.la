@@ -1,70 +1,29 @@
 ---
-const profileItems = [
-  {
-    title: "STATUS",
-    description: "Student / Intern / Japan",
-  },
-  {
-    title: "FOCUS",
-    description: "Security / CTF / Bug Bounty / OSS",
-  },
-  {
-    title: "TOOLS",
-    description: "Go / Astro / Tailwind CSS / Shell / Nix / Devbox / Docker / Git / Zed",
-  },
-];
-
-const accounts = [
-  { label: "GitHub", href: "https://github.com/nemoola" },
-  { label: "X (Twitter)", href: "https://x.com/Nemo0la" },
-];
-
+import Arrow from "../ui/Arrow.astro";
 ---
 
-<section id="profile" aria-labelledby="profile-title" class="scroll-mt-6">
-  <div class="mx-auto max-w-7xl px-5 py-20 md:px-10 md:py-28">
-    <p class="text-mono-14B-150 text-tertiary">01 / PROFILE</p>
-    <div class="mt-3">
-      <h2 id="profile-title" class="text-std-36B-140 md:text-std-45B-140">Nemoolaについて</h2>
-      <div class="mt-14 grid gap-14 text-left md:grid-cols-12 md:gap-8">
-        <div class="md:col-span-6">
-          <p class="text-std-20N-150 md:text-std-24N-150">
-            大学で学びながら、ソフトウェア開発とセキュリティに取り組んでいます。
-          </p>
-          <p class="mt-6 text-std-17N-170 text-foreground-muted">
-            CTFをきっかけにセキュリティを学び始め、現在はバグバウンティにも関心を広げています。
-          </p>
-        </div>
-
-        <ul
-          class="relative space-y-10 after:absolute after:top-0 after:-right-px after:hidden after:h-[var(--rail-progress,0%)] after:w-[3px] after:bg-primary after:content-[''] md:col-span-6 md:border-r md:border-border md:pr-8 md:after:block"
-          data-section-rail
-        >
-          {
-            profileItems.map((item) => (
-              <li>
-                <h3 class="text-std-20B-150">{item.title}</h3>
-                <p class="mt-2 max-w-xl text-std-16N-170 text-foreground-muted">{item.description}</p>
-              </li>
-            ))
-          }
-          <li>
-            <h3 class="text-std-20B-150">ACCOUNTS</h3>
-            <p class="mt-2 max-w-xl text-std-16N-170">
-              {
-                accounts.map((account, index) => (
-                  <Fragment>
-                    {index > 0 && " / "}
-                    <a href={account.href} class="text-link underline underline-offset-4 transition-[color,text-decoration-thickness] duration-(--motion-duration-feedback) ease-feedback visited:text-link-visited hover:text-link-hover hover:decoration-2 active:text-link-active motion-reduce:transition-none">
-                      {account.label}
-                    </a>
-                  </Fragment>
-                ))
-              }
-            </p>
-          </li>
-        </ul>
-      </div>
-    </div>
+<section id="profile" aria-labelledby="name" tabindex="-1">
+  <h1 id="name" lang="en">
+    Nemoola
+    <span class="typing" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+    </span>
+    <span class="cursor" aria-hidden="true"></span>
+  </h1>
+  <p>
+    ソフトウェア開発とセキュリティを学ぶ大学生です。
+    <br />
+    普段は Linux でコードを書いています。
+  </p>
+  <div class="socials">
+    <a href="https://github.com/nemoola">
+      GitHub
+      <Arrow />
+    </a>
+    <a href="https://x.com/Nemo0la">
+      X<Arrow />
+    </a>
   </div>
 </section>

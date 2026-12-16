@@ -1,60 +1,42 @@
 ---
-const projects = [
+import Arrow from "../ui/Arrow.astro";
+const activities = [
   {
-    type: "PORTFOLIO",
-    title: "nemoo.la",
-    description:
-      "活動や関心領域を伝えるために設計し、実装しているポートフォリオサイトです。AstroとTailwind CSSを使用しています。",
-    tags: ["Astro", "Tailwind CSS"],
-    href: "https://github.com/nemoola/nemoo.la",
+    title: "CVE-2026-111066",
+    description: "aiohttp の脆弱性報告",
+    href: "https://github.com/advisories/GHSA-9xw5-w5jj-pvcg",
   },
   {
-    type: "SHELL SCRIPT",
-    title: "dotfiles-bootstrap",
-    description:
-      "新しい環境へdotfilesを導入する手順を自動化したブートストラップスクリプトです。",
-    tags: ["Shell", "dotfiles"],
-    href: "https://github.com/nemoola/dotfiles-bootstrap",
-  },
-  {
-    type: "LINUX",
     title: "steelseries-arctis-gamebuds-udev-rules",
-    description:
-      "SteelSeries GGをWine上で使う際に、Arctis GameBudsを認識させるudevルールです。",
-    tags: ["Linux", "Wine"],
+    description: "Wine でのイヤホン認識用ルール",
     href: "https://github.com/nemoola/steelseries-arctis-gamebuds-udev-rules",
+  },
+  {
+    title: "nemoo.la",
+    description: "このサイトのソースコード",
+    href: "https://github.com/nemoola/nemoo.la",
   },
 ];
 ---
 
-<section id="work" aria-labelledby="work-title" class="scroll-mt-6">
-  <div class="mx-auto max-w-7xl px-5 py-20 md:px-10 md:py-28">
-    <p class="text-mono-14B-150 text-tertiary">02 / ACTIVITY</p>
-    <h2 id="work-title" class="mt-3 text-std-36B-140 md:text-std-45B-140">活動</h2>
-    <p class="mt-4 max-w-2xl text-std-17N-170 text-foreground-muted">
-      取り組んだことを紹介します。
-    </p>
-
-    <div class="mt-12 grid gap-6 md:grid-cols-3">
-      {
-        projects.map((project, index) => (
-          <article class="flex flex-col border border-border bg-background p-6 md:p-8">
-            <div class="flex items-start justify-between gap-6">
-              <p class="font-mono text-sm leading-[1.5] font-bold text-tertiary">{project.type}</p>
-              <p class="font-mono text-sm leading-[1.5] text-foreground-muted">{String(index + 1).padStart(2, "0")}</p>
-            </div>
-            <h3 class="mt-7 text-std-24B-150 md:text-std-28B-150">
-              <a href={project.href} target="_blank" rel="noreferrer" class="text-navigation-link no-underline hover:text-navigation-link-hover">{project.title}</a>
-            </h3>
-            <p class="mt-4 text-std-16N-170 text-foreground-muted">{project.description}</p>
-            <ul class="mt-auto flex flex-wrap gap-2 pt-8" aria-label="使用領域">
-              {project.tags.map((tag) => (
-                <li class="border border-border px-3 py-1 font-mono text-sm leading-[1.5]">{tag}</li>
-              ))}
-            </ul>
-          </article>
-        ))
-      }
-    </div>
-  </div>
+<section id="work" aria-labelledby="work-title" tabindex="-1">
+  <h2 id="work-title">
+    <span lang="en">
+      Activity<span>.</span>
+    </span>
+    活動
+  </h2>
+  <ul>
+    {activities.map(({ title, description, href }) => (
+      <li>
+        <a href={href}>
+          <span>
+            <strong>{title}</strong>
+            <span class="description">{description}</span>
+          </span>
+          <Arrow />
+        </a>
+      </li>
+    ))}
+  </ul>
 </section>
