@@ -7,7 +7,8 @@ const activities = [
     href: "https://github.com/advisories/GHSA-9xw5-w5jj-pvcg",
   },
   {
-    title: "steelseries-arctis-gamebuds-udev-rules",
+    title: "steelseries-arctis-",
+    continuation: "gamebuds-udev-rules",
     description: "Wine でのイヤホン認識用ルール",
     href: "https://github.com/nemoola/steelseries-arctis-gamebuds-udev-rules",
   },
@@ -27,11 +28,11 @@ const activities = [
     活動
   </h2>
   <ul>
-    {activities.map(({ title, description, href }) => (
+    {activities.map(({ title, continuation, description, href }) => (
       <li>
         <a href={href}>
           <span>
-            <strong>{title}</strong>
+            <strong>{title}{continuation && <span>{continuation}</span>}</strong>
             <span class="description">{description}</span>
           </span>
           <Arrow />
