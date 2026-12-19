@@ -2,12 +2,19 @@
 
 <style>
   .arrow {
-    display: inline-block;
+    display: inline-grid;
+    place-items: center;
     flex-shrink: 0;
     width: 1em;
     height: 1em;
+  }
+  /* Inscribe the rotated square, keeping the mask at the full icon size. */
+  .arrow::before {
+    content: "";
+    width: 70.71%;
+    height: 70.71%;
     rotate: -45deg;
     background-color: currentColor;
-    mask: url("/icons/arrow.svg") center / contain no-repeat;
+    mask: url("/icons/arrow.svg") center / 141.42% no-repeat;
   }
 </style>
