@@ -160,20 +160,25 @@ export function start() {
     travel = undefined;
   }
 
+  function navigate(to: number) {
+    const from = progress();
+    const delta = Math.abs(to - from);
+    const hash = "#" + sections[to].id;
+    if (location.hash !== hash) history.pushState(null, "", hash);
+    if (reduce.matches || delta < 0.003) {
+      cancelTravel();
+      window.scrollTo(0, distance * to);
+    } else {
+      travel = { from, to, start: performance.now(), duration: delta > 1.1 ? 1380 : 1030 };
+    }
+    request();
+  }
+
   document.querySelectorAll<HTMLAnchorElement>("header a").forEach((link, to) => {
     link.addEventListener("click", (event) => {
       if (!distance || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      const from = progress();
-      const delta = Math.abs(to - from);
-      if (location.hash !== link.hash) history.pushState(null, "", link.hash);
-      if (reduce.matches || delta < 0.003) {
-        cancelTravel();
-        window.scrollTo(0, distance * to);
-      } else {
-        travel = { from, to, start: performance.now(), duration: delta > 1.1 ? 1380 : 1030 };
-      }
-      request();
+      navigate(to);
     });
   });
   window.addEventListener("hashchange", () => {
@@ -192,8 +197,14 @@ export function start() {
     if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
     if (event.key === " " && event.target === button) return;
     if (!event.repeat && event.key.toLowerCase() === "m") toggle();
-    if (["PageUp", "PageDown", "ArrowDown", "ArrowUp", "Home", "End", " "].includes(event.key))
-      cancelTravel();
+    if (distance && !event.shiftKey && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+      event.preventDefault();
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      const to = (travel?.to ?? Math.round(progress())) + step;
+      if (!event.repeat && sections[to]) navigate(to);
+      return;
+    }
+    if (["PageUp", "PageDown", "Home", "End", " "].includes(event.key)) cancelTravel();
   });
   bindFeedback(reduce);
   button.hidden = false;
