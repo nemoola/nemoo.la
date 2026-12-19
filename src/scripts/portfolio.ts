@@ -1,6 +1,7 @@
 import { createLandscape, loadScenes, type Scenes } from "./landscape";
-import { clamp, Daylight, layout, period, smooth } from "./motion";
-import { bindFeedback, paintTheme, positionSections, sections, typeName } from "./ui";
+import { clamp, Daylight, period, smooth } from "./motion";
+import { layout } from "./layout";
+import { applyLayout, bindFeedback, paintTheme, positionSections, sections, typeName } from "./ui";
 
 export function start() {
   const root = document.documentElement;
@@ -59,7 +60,7 @@ export function start() {
     const seconds = light.typingTime(ms) / 1000;
     const active = started && !reduce.matches && p < 0.465 && seconds < 2.54;
     if (lastProgress === -1 || active || typing) {
-      typeName(active ? seconds : 0, size.mobile);
+      typeName(active ? seconds : 0, size.mobile || size.tablet);
       typing = active;
     }
     if (scenes) {
@@ -80,6 +81,7 @@ export function start() {
     distance = 0;
     travel = undefined;
     root.removeAttribute("data-scene");
+    root.removeAttribute("data-compact");
     root.removeAttribute("data-loading");
     document.body.style.height = "";
     sections.forEach((el) => {
@@ -93,7 +95,7 @@ export function start() {
   function resize() {
     const next = layout(innerWidth, innerHeight, devicePixelRatio);
     // Very small windows and high browser zoom need text that can reflow.
-    if (innerWidth < 320 || innerHeight < 320 || (innerWidth < 460 && innerHeight < 450)) {
+    if (innerWidth < 320 || innerHeight < 320 || (innerWidth < 480 && innerHeight < 488)) {
       useDocument();
       return;
     }
@@ -123,7 +125,7 @@ export function start() {
           useDocument();
         });
     }
-    root.dataset.scene = size.mobile ? "mobile" : "desktop";
+    applyLayout(size);
     distance = Math.max(
       460,
       Math.round(Math.min(screen.availHeight || innerHeight, 1.23 * innerHeight) * 0.93),

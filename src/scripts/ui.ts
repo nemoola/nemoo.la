@@ -1,4 +1,5 @@
-import { curve, type Layout } from "./motion";
+import { curve } from "./motion";
+import type { Layout } from "./layout";
 
 const root = document.documentElement;
 const chrome = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!;
@@ -8,6 +9,34 @@ const [profile, work, history] = sections;
 const heading = profile.querySelector("h1")!;
 const letters = heading.querySelectorAll<HTMLElement>(".typing span");
 const indicator = document.querySelector<HTMLElement>(".indicator")!;
+
+export function applyLayout(size: Layout) {
+  const { frame, mobile, tablet, low, compact, gutter, headerEnd, navHeight, area, listEnd } = size;
+  root.dataset.scene = mobile ? "phone" : tablet ? "tablet" : low ? "short" : "wide";
+  root.toggleAttribute("data-compact", compact);
+  const px = (key: string, value: number) => root.style.setProperty("--" + key, value + "px");
+  for (const key of [
+    "top",
+    "inset",
+    "logo",
+    "nav",
+    "name",
+    "body",
+    "social",
+    "heading",
+    "entry",
+    "detail",
+    "row",
+  ] as const)
+    px(key, frame[key]);
+  px("gutter", gutter);
+  px("nav-height", navHeight);
+  px("nav-width", Math.max(44, Math.round(frame.nav * 3.45)));
+  px("nav-gap", mobile ? (compact ? 0 : 5) : Math.round(frame.nav * 0.94));
+  px("header-end", headerEnd);
+  px("intro-center", (headerEnd + area) / 2);
+  px("list-height", listEnd - headerEnd);
+}
 
 export function paintTheme(p: number) {
   // Ink moves through the midpoint faster than the sky to retain contrast.
@@ -31,7 +60,7 @@ export function typeName(t: number, mobile: boolean) {
   const erase = 1 - curve(t, 2.165, 2.235);
   const fit = curve(t, 0.786, 1.13) * (1 - curve(t, 2.22, 2.54));
   const selection = curve(t, 1.835, 1.88) * (1 - curve(t, 2.156, 2.22));
-  heading.style.transform = "scale(" + (mobile ? 1 - 0.28294 * fit : 1) + ")";
+  heading.style.transform = "scale(" + (mobile ? 1 - 0.31 * fit : 1) + ")";
   heading.style.setProperty("--selection", String(0.32 * selection));
   heading.style.setProperty(
     "--blink",
@@ -69,8 +98,9 @@ export function positionSections(p: number, { mobile }: Layout) {
   const bar = curve(p, 0.42, 0.84);
   const slide = curve(p - 1, 0.075, 0.925);
   indicator.style.opacity = String(bar);
-  indicator.style.translate = `calc(var(--nav-width) * ${slide})`;
-  indicator.style.width = (mobile ? 22 : 26) * bar + Math.sin(Math.PI * slide) * (mobile ? 11 : 17) + "px";
+  indicator.style.translate = `calc((var(--nav-width) + var(--nav-gap)) * ${slide})`;
+  indicator.style.width =
+    (mobile ? 22 : 26) * bar + Math.sin(Math.PI * slide) * (mobile ? 11 : 17) + "px";
 }
 
 // Keep a short tap visible and let a new press interrupt the release.
