@@ -1,110 +1,29 @@
 ---
+import SiteHeader from "../components/layout/SiteHeader.astro";
 import HistorySection from "../components/sections/HistorySection.astro";
-import HeroSection from "../components/sections/HeroSection.astro";
-import NotesSection from "../components/sections/NotesSection.astro";
 import ProfileSection from "../components/sections/ProfileSection.astro";
 import WorkSection from "../components/sections/WorkSection.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import "../styles/portfolio.css";
 ---
 
 <BaseLayout
   title="Nemoola | Developer"
-  description="セキュリティ、CTF、OSSに関心を持つ学生デベロッパー、Nemoolaのポートフォリオ。"
+  description="ソフトウェア開発とセキュリティを学ぶ大学生、Nemoolaのプロフィール、活動、経歴。"
 >
-  <main id="main">
-    <HeroSection />
-    <ProfileSection />
-    <WorkSection />
-    <NotesSection />
-    <HistorySection />
-  </main>
-
+  <div id="stage">
+    <canvas id="landscape" hidden aria-hidden="true"></canvas>
+    <SiteHeader />
+    <main id="main" tabindex="-1">
+      <ProfileSection />
+      <div class="lists">
+        <WorkSection />
+        <HistorySection />
+      </div>
+    </main>
+  </div>
   <script>
-    const header = document.querySelector<HTMLElement>("[data-site-header]");
-    const sectionRails = document.querySelectorAll<HTMLElement>("[data-section-rail]");
-
-    const updateSectionRails = () => {
-      const headerHeight = header?.offsetHeight ?? 0;
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      let previousProgress = 1;
-
-      sectionRails.forEach((rail, index) => {
-        const section = rail.closest("section");
-        if (!section) return;
-
-        const rect = section.getBoundingClientRect();
-        const sectionTop = window.scrollY + rect.top;
-        const start = sectionTop - headerHeight - window.innerHeight * 0.15;
-        const naturalEnd = sectionTop + rect.height - window.innerHeight;
-        const isLastRail = index === sectionRails.length - 1;
-        const end = isLastRail
-          ? maxScroll
-          : Math.min(
-              Math.max(naturalEnd, start + rect.height * 0.5),
-              maxScroll,
-            );
-        const progress = Math.min(
-          Math.max((window.scrollY - start) / Math.max(end - start, 1), 0),
-          1,
-        );
-
-        rail.style.setProperty("--rail-progress", `${progress * 100}%`);
-        if (rail.hasAttribute("data-timeline-rail")) {
-          const lastItem = rail.lastElementChild as HTMLElement | null;
-          const timelineItems = rail.querySelectorAll<HTMLElement>(
-            "[data-timeline-item]",
-          );
-          const lastItemOffset = lastItem?.offsetTop ?? 0;
-          const centerPosition =
-            window.innerHeight * 0.5 - rail.getBoundingClientRect().top - 14;
-          const centeredProgress = Math.min(
-            Math.max(centerPosition, 0),
-            lastItemOffset,
-          );
-          const isAtPageBottom = maxScroll - window.scrollY <= 1;
-          const bottomCompletion = isAtPageBottom
-            ? 1
-            : Math.min(
-                Math.max(
-                  1 -
-                    (maxScroll - window.scrollY) /
-                      Math.max(window.innerHeight * 0.25, 1),
-                  0,
-                ),
-                1,
-              );
-          const canProgress = previousProgress >= 1;
-          const timelineProgress = canProgress
-            ? centeredProgress +
-              (lastItemOffset - centeredProgress) * bottomCompletion
-            : 0;
-          rail.style.setProperty(
-            "--timeline-progress",
-            `${timelineProgress}px`,
-          );
-          timelineItems.forEach((item) => {
-            item.dataset.passed = String(
-              canProgress && item.offsetTop <= timelineProgress,
-            );
-          });
-        }
-        previousProgress = progress;
-      });
-    };
-
-    let railAnimationFrame = 0;
-    const requestSectionRailUpdate = () => {
-      if (railAnimationFrame) return;
-      railAnimationFrame = window.requestAnimationFrame(() => {
-        railAnimationFrame = 0;
-        updateSectionRails();
-      });
-    };
-
-    updateSectionRails();
-    window.addEventListener("scroll", requestSectionRailUpdate, {
-      passive: true,
-    });
-    window.addEventListener("resize", requestSectionRailUpdate);
+    import { start } from "../scripts/portfolio";
+    start();
   </script>
 </BaseLayout>

@@ -1,9 +1,7 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
-
 import tailwindcss from '@tailwindcss/vite';
 
-// https://astro.build/config
 export default defineConfig({
   fonts: [
     {
@@ -16,9 +14,33 @@ export default defineConfig({
     },
     {
       provider: fontProviders.google(),
-      name: 'Noto Sans Mono',
-      cssVariable: '--font-noto-sans-mono',
-      weights: ['100 900'],
+      name: 'Manrope',
+      cssVariable: '--font-manrope',
+      weights: [800],
+      styles: ['normal'],
+      fallbacks: ['sans-serif']
+    },
+    {
+      provider: fontProviders.google(),
+      name: 'Geist',
+      cssVariable: '--font-geist',
+      weights: [600],
+      styles: ['normal'],
+      fallbacks: ['sans-serif']
+    },
+    {
+      provider: fontProviders.google(),
+      name: 'Jersey 10',
+      cssVariable: '--font-jersey',
+      weights: [400],
+      styles: ['normal'],
+      fallbacks: ['monospace']
+    },
+    {
+      provider: fontProviders.google(),
+      name: 'IBM Plex Mono',
+      cssVariable: '--font-plex',
+      weights: [500],
       styles: ['normal'],
       fallbacks: ['monospace']
     }
